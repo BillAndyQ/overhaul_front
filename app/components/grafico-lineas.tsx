@@ -262,7 +262,7 @@ export default function GraficoLineas({
                   Fecha
                 </th>
                 <th scope="col" className="px-3 py-1.5 text-right font-medium text-zinc-600 dark:text-zinc-400">
-                  Órdenes
+                  {unidad.charAt(0).toUpperCase() + unidad.slice(1)}
                 </th>
               </tr>
             </thead>
