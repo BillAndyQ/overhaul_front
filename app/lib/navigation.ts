@@ -38,6 +38,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Operaciones",
     items: [
       { href: "/ot-equipos", label: "OT Equipos", modulo: "ot_equipo", icon: "truck", rf: "RF-07", description: "Órdenes de inspección y certificación de equipos" },
+      { href: "/dashboard-equipos", label: "Dashboard OT Equipos", modulo: "dashboard_equipo", icon: "chart", rf: "RF-DE-01", description: "Indicadores de las órdenes de trabajo de equipos" },
       { href: "/ot-personas", label: "OT Personas", modulo: "ot_persona", icon: "users", rf: "RF-15", description: "Órdenes de capacitación y certificación de personas" },
       { href: "/inscripciones", label: "Inscripciones", modulo: "inscripcion", icon: "clipboard", rf: "RF-22", description: "Inscripciones a cursos de izaje" },
     ],

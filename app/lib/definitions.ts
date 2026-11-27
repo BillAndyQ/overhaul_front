@@ -33,6 +33,7 @@ export type UsuarioGestion = {
 export type Modulo =
   | "panel"
   | "ot_equipo"
+  | "dashboard_equipo"
   | "ot_persona"
   | "inscripcion"
   | "factura"
