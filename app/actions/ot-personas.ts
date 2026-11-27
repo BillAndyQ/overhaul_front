@@ -14,7 +14,8 @@ function cuerpo(input: OtPersonasInput) {
     modalidad: input.modalidad,
     cursoId: input.cursoId,
     fechaCurso: input.fechaCurso,
-    instructorId: input.instructorId,
+    // El servidor lo vincula con el catálogo de instructores si el nombre coincide
+    instructorNombre: input.instructor.trim(),
     certificadora: input.certificadora,
   };
 }

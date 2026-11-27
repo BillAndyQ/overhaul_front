@@ -11,7 +11,7 @@ const REQUERIDOS: Array<[keyof EquipoInput, string]> = [
   ["tipoServicio", "Seleccione el tipo de servicio"],
   ["tipoUnidad", "Ingrese el tipo de unidad"],
   ["fechaServicio", "Ingrese la fecha de servicio"],
-  ["inspectorId", "Seleccione el inspector"],
+  ["inspector", "Escriba o elija el inspector"],
   ["certificadora", "Seleccione la certificadora"],
 ];
 
@@ -142,15 +142,21 @@ export default function EquipoModal({
           <Campo campo="fechaServicio" label="Fecha de servicio" error={errores.fechaServicio}>
             <input type="date" {...bind("fechaServicio")} className={inputClass} />
           </Campo>
-          <Campo campo="inspectorId" label="Inspector" error={errores.inspectorId}>
-            <select {...bind("inspectorId")} className={inputClass}>
-              <option value="">Seleccione…</option>
-              {opciones.inspectores.map((inspector) => (
-                <option key={inspector.id} value={inspector.id}>
-                  {inspector.username}
-                </option>
+          {/* Inspector: un usuario inspector o un nombre escrito (se sugieren también los ya usados) */}
+          <Campo campo="inspector" label="Inspector" error={errores.inspector}>
+            <input
+              {...bind("inspector")}
+              list="equipo-inspector-sugerencias"
+              maxLength={120}
+              autoComplete="off"
+              placeholder="Escriba o elija de la lista"
+              className={inputClass}
+            />
+            <datalist id="equipo-inspector-sugerencias">
+              {[...opciones.inspectores.map((i) => i.username), ...opciones.inspectoresEscritos].map((nombre) => (
+                <option key={nombre} value={nombre} />
               ))}
-            </select>
+            </datalist>
           </Campo>
           <Campo campo="certificadora" label="Certificadora" error={errores.certificadora}>
             <select {...bind("certificadora")} className={inputClass}>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { actualizarOtPersonas, crearOtPersonas } from "@/app/actions/ot-personas";
-import { CatalogoField, EmpresaField, Field } from "@/app/components/form-fields";
+import { CatalogoField, EmpresaField, Field, NombreConSugerencias } from "@/app/components/form-fields";
 import { cardClass, inputClass, primaryButtonClass, secondaryButtonClass, tdClass, thClass } from "@/app/components/ui";
 import {
   type Certificadora,
@@ -66,7 +66,7 @@ export default function OtPersonasForm({
   const [modalidad, setModalidad] = useState<Modalidad | "">(ot?.modalidad ?? "");
   const [cursoId, setCursoId] = useState<number | null>(ot?.curso.id ?? null);
   const [fechaCurso, setFechaCurso] = useState(ot?.fechaCurso ?? hoyEnLima());
-  const [instructorId, setInstructorId] = useState<number | null>(ot?.instructor.id ?? null);
+  const [instructor, setInstructor] = useState(ot?.instructor.nombre ?? "");
   const [certificadora, setCertificadora] = useState<Certificadora | "">(ot?.certificadora ?? "");
   const [personas, setPersonas] = useState<PersonaRow[]>(
     () =>
@@ -139,7 +139,7 @@ export default function OtPersonasForm({
       modalidad,
       cursoId,
       fechaCurso,
-      instructorId,
+      instructor,
       certificadora,
       personas: personas.map((p) => ({
         ...(p.id ? { id: p.id } : {}),
@@ -243,15 +243,14 @@ export default function OtPersonasForm({
                 className={inputClass}
               />
             </Field>
-            <CatalogoField
-              tipo="instructor"
-              items={conActual("instructor", ot?.instructor)}
-              value={instructorId}
-              onChange={setInstructorId}
-              onCreated={(item) => {
-                agregarAlCatalogo("instructor", item);
-                setInstructorId(item.id);
-              }}
+            {/* Instructor: uno del catálogo o un nombre escrito (se sugieren también los ya usados) */}
+            <NombreConSugerencias
+              id="instructor"
+              label="Instructor"
+              value={instructor}
+              onChange={setInstructor}
+              sugerencias={[...catalogos.instructor.map((i) => i.nombre), ...opciones.instructoresEscritos]}
+              maxLength={200}
             />
             <Field label="Certificadora" htmlFor="certificadora">
               <select

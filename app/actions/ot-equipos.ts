@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { api } from "@/app/lib/api";
 import { type ActionResult, aErrores } from "@/app/lib/action-result";
-import type { OtEquiposDetalle, OtEquiposInput, OtEquiposUpdateInput } from "@/app/lib/ot";
+import type { EquipoInput, OtEquiposDetalle, OtEquiposInput, OtEquiposUpdateInput } from "@/app/lib/ot";
+
+/** El inspector va como nombre: el servidor lo vincula con el usuario inspector si coincide. */
+function paraApi<T extends EquipoInput>({ inspector, ...equipo }: T) {
+  return { ...equipo, inspectorNombre: inspector.trim() };
+}
 
 /** RF-07: registra la OT de Equipos. Si todo sale bien, abre su detalle. */
 export async function crearOtEquipos(input: OtEquiposInput): Promise<ActionResult> {
@@ -16,7 +21,7 @@ export async function crearOtEquipos(input: OtEquiposInput): Promise<ActionResul
         empresaId: input.empresaId,
         lugar: input.lugar,
         descripcionServicio: input.descripcionServicio,
-        equipos: input.equipos,
+        equipos: input.equipos.map(paraApi),
       },
     });
   } catch (error) {
@@ -37,7 +42,7 @@ export async function actualizarOtEquipos(id: string, input: OtEquiposUpdateInpu
         empresaId: input.empresaId,
         lugar: input.lugar,
         descripcionServicio: input.descripcionServicio,
-        equipos: input.equipos,
+        equipos: input.equipos.map(paraApi),
       },
     });
   } catch (error) {

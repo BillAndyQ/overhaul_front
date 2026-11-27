@@ -36,7 +36,7 @@ const hoyEnLima = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Li
 
 const equipoVacio = (): EquipoInput => ({
   fechaServicio: hoyEnLima(),
-  inspectorId: "",
+  inspector: "",
   certificadora: "",
   tipoUnidad: "",
   tipoServicio: "",
@@ -74,7 +74,7 @@ export default function OtEquiposForm({
         id: e.id,
         codigo: e.codigo,
         fechaServicio: e.fechaServicio,
-        inspectorId: e.inspector.id,
+        inspector: e.inspector.nombre,
         certificadora: e.certificadora,
         tipoUnidad: e.tipoUnidad,
         tipoServicio: e.tipoServicio,
@@ -87,7 +87,6 @@ export default function OtEquiposForm({
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
 
-  const inspectorNombre = (id: string) => opciones.inspectores.find((i) => i.id === id)?.username ?? "—";
   const equipoEditando = modal?.modo === "editar" ? equipos.find((e) => e.key === modal.key) : undefined;
 
   function guardarEquipo(equipo: EquipoInput, agregarOtro: boolean) {
@@ -108,7 +107,7 @@ export default function OtEquiposForm({
     setModal(
       abrirAgregar({
         fechaServicio: row.fechaServicio,
-        inspectorId: row.inspectorId,
+        inspector: row.inspector,
         certificadora: row.certificadora,
         tipoUnidad: row.tipoUnidad,
         tipoServicio: row.tipoServicio,
@@ -137,7 +136,7 @@ export default function OtEquiposForm({
       equipos: equipos.map((e) => ({
         ...(e.id ? { id: e.id } : {}),
         fechaServicio: e.fechaServicio,
-        inspectorId: e.inspectorId,
+        inspector: e.inspector,
         certificadora: e.certificadora,
         tipoUnidad: e.tipoUnidad,
         tipoServicio: e.tipoServicio,
@@ -288,7 +287,7 @@ export default function OtEquiposForm({
                       <td className={tdClass}>{TIPO_SERVICIO_LABELS[equipo.tipoServicio as TipoServicio]}</td>
                       <td className={tdClass}>{equipo.tipoUnidad}</td>
                       <td className={`${tdClass} tabular-nums`}>{formatFecha(equipo.fechaServicio)}</td>
-                      <td className={tdClass}>{inspectorNombre(equipo.inspectorId)}</td>
+                      <td className={tdClass}>{equipo.inspector}</td>
                       <td className={tdClass}>{equipo.certificadora}</td>
                       <td className={`${tdClass} max-w-[14rem] truncate text-zinc-500`} title={equipo.observacion}>
                         {equipo.observacion || "—"}

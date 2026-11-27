@@ -43,15 +43,24 @@ export function empresasParaOt(activas: Empresa[], actual?: Empresa): Empresa[] 
 
 export type UsuarioResumen = { id: string; username: string };
 
+/**
+ * Inspector de un equipo / instructor de una OT de Personas: se escribe o se elige de la lista.
+ * `id` solo si corresponde a un usuario inspector o a un instructor del catálogo.
+ */
+export type NombreElegido<Id> = { id: Id | null; nombre: string };
+
 export type OpcionesOtEquipos = {
   inspectores: UsuarioResumen[];
+  /** Nombres de inspector escritos en otras OT (sin usuario), para sugerirlos. */
+  inspectoresEscritos: string[];
   certificadoras: Certificadora[];
   tiposServicio: TipoServicio[];
 };
 
 export type EquipoInput = {
   fechaServicio: string;
-  inspectorId: string;
+  /** Nombre del inspector (escrito o elegido de las sugerencias). */
+  inspector: string;
   certificadora: Certificadora | "";
   tipoUnidad: string;
   tipoServicio: TipoServicio | "";
@@ -76,7 +85,7 @@ export type EquipoBusqueda = {
   tipoUnidad: string;
   certificadora: Certificadora;
   fechaServicio: string;
-  inspector: UsuarioResumen;
+  inspector: NombreElegido<string>;
   ot: { id: string; codigo: string; estado: EstadoOt };
   empresa: Empresa;
   archivos: { certificado: boolean; informeFinal: boolean; informeCampo: boolean; fotos: number };
@@ -144,7 +153,7 @@ export type EquipoDetalle = {
   item: number;
   codigo: string;
   fechaServicio: string;
-  inspector: UsuarioResumen;
+  inspector: NombreElegido<string>;
   certificadora: Certificadora;
   tipoUnidad: string;
   tipoServicio: TipoServicio;
@@ -202,6 +211,8 @@ export const NUMERO_VECES_LABELS: Record<number, string> = { 1: "1ra", 2: "2da",
 export type OpcionesOtPersonas = {
   modalidades: Modalidad[];
   certificadoras: Certificadora[];
+  /** Nombres de instructor escritos en otras OT (sin catálogo), para sugerirlos. */
+  instructoresEscritos: string[];
 };
 
 /** Datos del participante tal como se editan en el formulario. */
@@ -220,7 +231,8 @@ export type OtPersonasInput = {
   modalidad: Modalidad | "";
   cursoId: number | null;
   fechaCurso: string;
-  instructorId: number | null;
+  /** Nombre del instructor (escrito o elegido de las sugerencias). */
+  instructor: string;
   certificadora: Certificadora | "";
   personas: PersonaInput[];
 };
@@ -283,7 +295,7 @@ export type OtPersonasDetalle = {
   modalidad: Modalidad;
   curso: ItemCatalogo;
   fechaCurso: string;
-  instructor: ItemCatalogo;
+  instructor: NombreElegido<number>;
   certificadora: Certificadora;
   creadoPor: UsuarioResumen;
   createdAt: string;

@@ -327,3 +327,61 @@ export function CatalogoField({
     </div>
   );
 }
+
+/**
+ * Campo de texto con sugerencias (inspector, instructor): se escribe un nombre o se elige uno de la
+ * lista. Usa <datalist> nativo: el navegador filtra las sugerencias mientras se escribe.
+ */
+export function NombreConSugerencias({
+  id,
+  label,
+  value,
+  onChange,
+  sugerencias,
+  maxLength,
+  error,
+  placeholder = "Escriba o elija de la lista",
+  className = "",
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (valor: string) => void;
+  sugerencias: string[];
+  maxLength: number;
+  error?: string;
+  placeholder?: string;
+  className?: string;
+}) {
+  // Sin repetidos (sin distinguir mayúsculas), en orden alfabético
+  const vistas = new Set<string>();
+  const unicas = sugerencias
+    .filter((s) => {
+      const clave = s.trim().toLocaleLowerCase("es");
+      if (!clave || vistas.has(clave)) return false;
+      vistas.add(clave);
+      return true;
+    })
+    .sort((a, b) => a.localeCompare(b, "es"));
+  return (
+    <Field label={label} htmlFor={id} error={error} className={className}>
+      <input
+        id={id}
+        list={`${id}-sugerencias`}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        maxLength={maxLength}
+        autoComplete="off"
+        placeholder={placeholder}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={inputClass}
+      />
+      <datalist id={`${id}-sugerencias`}>
+        {unicas.map((s) => (
+          <option key={s} value={s} />
+        ))}
+      </datalist>
+    </Field>
+  );
+}

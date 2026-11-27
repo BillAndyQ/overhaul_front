@@ -152,7 +152,7 @@ async function Detalle({ params, searchParams }: Props) {
                   <td className={tdClass}>{TIPO_SERVICIO_LABELS[equipo.tipoServicio]}</td>
                   <td className={tdClass}>{equipo.tipoUnidad}</td>
                   <td className={tdClass}>{equipo.certificadora}</td>
-                  <td className={tdClass}>{equipo.inspector.username}</td>
+                  <td className={tdClass}>{equipo.inspector.nombre}</td>
                   <td className={`${tdClass} tabular-nums`}>{formatFecha(equipo.fechaServicio)}</td>
                   <td className={`${tdClass} max-w-[18rem] truncate text-zinc-500`} title={equipo.observacion ?? ""}>
                     {equipo.observacion ?? "—"}
