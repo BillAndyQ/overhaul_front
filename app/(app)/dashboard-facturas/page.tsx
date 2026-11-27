@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FiltroPeriodo from "@/app/components/filtro-periodo";
+import PartesTile from "@/app/components/partes-tile";
 import StatTile from "@/app/components/stat-tile";
 import { api } from "@/app/lib/api";
 import { formatMonto, TIPO_OT_LABELS, type TipoOt } from "@/app/lib/facturas";
@@ -18,14 +19,24 @@ type ResumenDashboardFacturas = {
   tipo: TipoOt | null;
   /** RF-DF-01: montos en soles (las facturas en USD, con su tipo de cambio). */
   resumen: { cantidad: number; cantidadDolares: number; subtotal: number; igv: number; total: number };
+  /** RF-DF-03: por total en soles; cobrado = factura marcada como pagada. */
+  cobranza: { cobrado: Grupo; porCobrar: Grupo };
+  /** RF-DF-04: montos de detracción (en soles). */
+  detraccion: { cantidad: number; monto: number; pagada: Grupo; pendiente: Grupo };
   generadoEn: string;
 };
+
+type Grupo = { cantidad: number; monto: number };
+
+/** "1 factura" / "3 facturas" */
+const facturas = (n: number) => `${n} ${n === 1 ? "factura" : "facturas"}`;
+const soles = (monto: number) => formatMonto(monto, "PEN");
 
 type SearchParams = Promise<{ desde?: string; hasta?: string; periodo?: string; tipo?: string }>;
 
 const RUTA = "/dashboard-facturas";
 
-/** Dashboard de Facturación (sección 3.6.1 del requerimiento). Hoy: RF-DF-01 y RF-DF-02. */
+/** Dashboard de Facturación (sección 3.6.1 del requerimiento). Hoy: RF-DF-01 a RF-DF-04. */
 export default function DashboardFacturasPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <ModulePage
@@ -48,7 +59,7 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
   if (periodo.desde) query.set("desde", periodo.desde);
   if (periodo.hasta) query.set("hasta", periodo.hasta);
   if (tipo) query.set("tipo", tipo);
-  const { resumen: r, generadoEn } = await api<ResumenDashboardFacturas>(`/dashboard-facturas/resumen?${query}`);
+  const { resumen: r, cobranza, detraccion, generadoEn } = await api<ResumenDashboardFacturas>(`/dashboard-facturas/resumen?${query}`);
   const rango = textoPeriodo(periodo.desde, periodo.hasta);
   const alcance = `${tipo ? `OT de ${TIPO_OT_LABELS[tipo]}` : "Todas las OT"} · ${rango}`;
   const conversion = r.cantidadDolares
@@ -104,6 +115,34 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
         <StatTile label="Subtotal" value={formatMonto(r.subtotal, "PEN")} nota="Sin IGV" />
         <StatTile label="IGV" value={formatMonto(r.igv, "PEN")} nota="18% del subtotal" />
         <StatTile label="Total facturado" value={formatMonto(r.total, "PEN")} nota={conversion} />
+        {/* RF-DF-03 */}
+        <PartesTile
+          className="sm:col-span-2"
+            label="Cobranza"
+            resumen={`${soles(cobranza.porCobrar.monto)} por cobrar`}
+            formato={soles}
+            partes={[
+              { clave: "cobrado", nombre: "Cobrado", valor: cobranza.cobrado.monto, detalle: facturas(cobranza.cobrado.cantidad) },
+              { clave: "porCobrar", nombre: "Por cobrar", valor: cobranza.porCobrar.monto, detalle: facturas(cobranza.porCobrar.cantidad) },
+            ]}
+            nota="Por el total de cada factura · Cobrado: factura marcada como pagada"
+          />
+        {/* RF-DF-04 */}
+        <PartesTile
+          className="sm:col-span-2"
+            label="Detracciones"
+            resumen={
+              detraccion.cantidad
+                ? `${soles(detraccion.pendiente.monto)} pendiente`
+                : "Sin detracciones"
+            }
+            formato={soles}
+            partes={[
+              { clave: "pagada", nombre: "Pagada", valor: detraccion.pagada.monto, detalle: facturas(detraccion.pagada.cantidad) },
+              { clave: "pendiente", nombre: "Pendiente", valor: detraccion.pendiente.monto, detalle: facturas(detraccion.pendiente.cantidad) },
+            ]}
+            nota={`${facturas(detraccion.cantidad)} con detracción · Total ${soles(detraccion.monto)} (en soles)`}
+          />
       </div>
       <p className="text-xs text-zinc-500 dark:text-zinc-400">Actualizado: {formatFechaHora(generadoEn)}</p>
     </div>
