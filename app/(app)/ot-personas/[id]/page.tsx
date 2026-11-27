@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cardClass, primaryButtonClass, tdClass, thClass } from "@/app/components/ui";
+import { cardClass, primaryButtonClass, secondaryButtonClass, tdClass, thClass } from "@/app/components/ui";
 import { api, ApiError } from "@/app/lib/api";
 import { getPermissions } from "@/app/lib/dal";
 import { can, canField } from "@/app/lib/definitions";
@@ -80,6 +80,15 @@ async function Detalle({ params, searchParams }: Props) {
             <Link href="/ot-personas" className="text-sm font-medium text-[#0b2a5b] hover:underline dark:text-blue-300">
               ← Volver a la lista
             </Link>
+            {/* RF-24: facturar esta OT (abierta o cerrada, pregunta 15) */}
+            {can(permisos, "factura", "crear") && (
+              <Link
+                href={`/facturas/nueva?${new URLSearchParams({ ot: ot.codigo })}`}
+                className={secondaryButtonClass}
+              >
+                Facturar
+              </Link>
+            )}
             {puedeEditar && (
               <Link href={`/ot-personas/${ot.id}/editar`} className={primaryButtonClass}>
                 Editar
