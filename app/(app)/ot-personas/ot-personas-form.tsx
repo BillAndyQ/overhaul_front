@@ -21,7 +21,7 @@ import AproboBadge from "./aprobo-badge";
 import PersonaModal from "./persona-modal";
 
 /** Fila de la tabla. Los participantes ya guardados (edición) traen su `id` y su código. */
-type PersonaRow = PersonaInput & { key: number; id?: string; codigo?: string };
+type PersonaRow = PersonaInput & { key: number; id?: string; codigo?: string; tieneCertificado?: boolean };
 
 type ModalState = { modo: "agregar"; id: number } | { modo: "editar"; key: number } | null;
 
@@ -79,6 +79,7 @@ export default function OtPersonasForm({
         numeroVeces: p.numeroVeces,
         aprobo: p.aprobo,
         comentarios: p.comentarios ?? "",
+        tieneCertificado: p.certificado !== null,
       })) ?? [],
   );
   const [modal, setModal] = useState<ModalState>(null);
@@ -100,7 +101,11 @@ export default function OtPersonasForm({
   function guardarPersona(persona: PersonaInput, agregarOtra: boolean) {
     if (modal?.modo === "editar") {
       setPersonas((prev) =>
-        prev.map((p) => (p.key === modal.key ? { ...persona, key: p.key, id: p.id, codigo: p.codigo } : p)),
+        prev.map((p) =>
+          p.key === modal.key
+            ? { ...persona, key: p.key, id: p.id, codigo: p.codigo, tieneCertificado: p.tieneCertificado }
+            : p,
+        ),
       );
       setModal(null);
       return;
@@ -110,6 +115,11 @@ export default function OtPersonasForm({
   }
 
   function quitar(row: PersonaRow) {
+    // RF-18: el backend tampoco permite quitar a quien tiene certificado
+    if (row.tieneCertificado) {
+      window.alert(`${row.codigo} tiene certificado. Elimínelo primero desde el detalle de la OT.`);
+      return;
+    }
     if (
       row.codigo &&
       !window.confirm(`El participante ${row.codigo} se eliminará al guardar los cambios. ¿Continuar?`)

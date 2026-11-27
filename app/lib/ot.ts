@@ -238,8 +238,13 @@ export type OtPersonasResumen = {
   estado: EstadoOt;
   cantidadPersonas: number;
   cantidadAprobados: number;
+  /** RF-18: participantes con certificado subido. */
+  cantidadCertificados: number;
   createdAt: string;
 };
+
+/** RF-18: certificado de una persona (PDF o imagen JPG/PNG/WebP). */
+export type ArchivoPersona = Omit<ArchivoResumen, "tipo"> & { tipo: "certificado" };
 
 export type PersonaDetalle = {
   id: string;
@@ -251,6 +256,7 @@ export type PersonaDetalle = {
   numeroVeces: number;
   aprobo: boolean;
   comentarios: string | null;
+  certificado: ArchivoPersona | null;
 };
 
 export type OtPersonasDetalle = {

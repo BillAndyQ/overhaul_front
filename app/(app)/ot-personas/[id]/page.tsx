@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { cardClass, primaryButtonClass, tdClass, thClass } from "@/app/components/ui";
 import { api, ApiError } from "@/app/lib/api";
 import { getPermissions } from "@/app/lib/dal";
-import { can } from "@/app/lib/definitions";
+import { can, canField } from "@/app/lib/definitions";
 import { formatFecha, formatFechaHora, MODALIDAD_LABELS, NUMERO_VECES_LABELS, type OtPersonasDetalle } from "@/app/lib/ot";
 import EstadoBadge from "../../ot-equipos/estado-badge";
 import ModulePage from "../../module-page";
 import AproboBadge from "../aprobo-badge";
+import CertificadoPersona from "./certificado-persona";
 
 export const metadata: Metadata = {
   title: "Detalle de OT",
@@ -42,7 +43,11 @@ async function Detalle({ params, searchParams }: Props) {
     throw error;
   }
 
-  const puedeEditar = can(permisos, "ot_persona", "editar") && ot.estado === "abierta";
+  const abierta = ot.estado === "abierta";
+  const puedeEditar = can(permisos, "ot_persona", "editar") && abierta;
+  // RF-18: subir o eliminar el certificado (permiso por campo + OT abierta)
+  const puedeCertificado = abierta && canField(permisos, "ot_persona", "certificado", "editar");
+  const conCertificado = ot.personas.filter((p) => p.certificado).length;
   const aprobados = ot.personas.filter((p) => p.aprobo).length;
 
   return (
@@ -104,7 +109,8 @@ async function Detalle({ params, searchParams }: Props) {
         <h2 className="mb-3 text-base font-semibold text-black dark:text-zinc-50">
           Participantes{" "}
           <span className="text-sm font-normal text-zinc-500">
-            ({ot.personas.length} · {aprobados} {aprobados === 1 ? "aprobado" : "aprobados"})
+            ({ot.personas.length} · {aprobados} {aprobados === 1 ? "aprobado" : "aprobados"} · {conCertificado} con
+            certificado)
           </span>
         </h2>
         <div className={`${cardClass} relative overflow-x-auto`}>
@@ -115,8 +121,9 @@ async function Detalle({ params, searchParams }: Props) {
                 <th className={thClass}>DNI</th>
                 <th className={thClass}>Apellidos</th>
                 <th className={thClass}>Nombres</th>
-                <th className={thClass}>N° de veces</th>
                 <th className={thClass}>Aprobó</th>
+                <th className={thClass}>Certificado</th>
+                <th className={thClass}>N° de veces</th>
                 <th className={thClass}>Comentarios</th>
               </tr>
             </thead>
@@ -127,10 +134,13 @@ async function Detalle({ params, searchParams }: Props) {
                   <td className={`${tdClass} font-mono`}>{p.dni}</td>
                   <td className={tdClass}>{p.apellidos}</td>
                   <td className={tdClass}>{p.nombres}</td>
-                  <td className={tdClass}>{NUMERO_VECES_LABELS[p.numeroVeces]}</td>
                   <td className={tdClass}>
                     <AproboBadge aprobo={p.aprobo} />
                   </td>
+                  <td className={tdClass}>
+                    <CertificadoPersona otId={ot.id} persona={p} puede={puedeCertificado} />
+                  </td>
+                  <td className={tdClass}>{NUMERO_VECES_LABELS[p.numeroVeces]}</td>
                   <td className={`${tdClass} max-w-[18rem] truncate text-zinc-500`} title={p.comentarios ?? ""}>
                     {p.comentarios ?? "—"}
                   </td>

@@ -48,6 +48,7 @@ async function OtPersonasTable({ searchParams }: { searchParams: Promise<{ page?
               <th className={thClass}>Modalidad</th>
               <th className={`${thClass} text-right`}>Participantes</th>
               <th className={`${thClass} text-right`}>Aprobados</th>
+              <th className={`${thClass} text-right`}>Certificados</th>
               <th className={thClass}>Estado</th>
               <th className={thClass}>Registrada</th>
             </tr>
@@ -76,6 +77,9 @@ async function OtPersonasTable({ searchParams }: { searchParams: Promise<{ page?
                 <td className={tdClass}>{MODALIDAD_LABELS[ot.modalidad]}</td>
                 <td className={`${tdClass} text-right tabular-nums`}>{ot.cantidadPersonas}</td>
                 <td className={`${tdClass} text-right tabular-nums`}>{ot.cantidadAprobados}</td>
+                <td className={`${tdClass} text-right tabular-nums`}>
+                  {ot.cantidadCertificados}/{ot.cantidadPersonas}
+                </td>
                 <td className={tdClass}>
                   <EstadoBadge estado={ot.estado} />
                 </td>

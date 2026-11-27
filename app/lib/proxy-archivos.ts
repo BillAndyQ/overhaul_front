@@ -1,0 +1,62 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { API_URL, getSessionToken } from "./session";
+
+/**
+ * Reenvío de archivos entre el navegador y el backend (RF-11, RF-18). La cookie de sesión
+ * es httpOnly: el navegador no puede leer el token, así que estos route handlers lo agregan.
+ */
+
+const sesionExpirada = () => NextResponse.json({ message: "Sesión expirada" }, { status: 401 });
+
+/** Ver o descargar un archivo: el contenido pasa en streaming; sirve también como src de <img>. */
+export async function reenviarDescarga(path: string) {
+  const token = await getSessionToken();
+  if (!token) return sesionExpirada();
+  const res = await fetch(`${API_URL}${path}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  if (!res.ok || !res.body) {
+    return NextResponse.json({ message: "No se pudo obtener el archivo" }, { status: res.status });
+  }
+
+  const headers = new Headers({
+    "Content-Type": res.headers.get("content-type") ?? "application/octet-stream",
+    // Solo el navegador del usuario puede guardarlo en caché, nunca un proxy intermedio
+    "Cache-Control": "private, max-age=300",
+    "X-Content-Type-Options": "nosniff",
+  });
+  for (const h of ["content-length", "content-disposition"]) {
+    const v = res.headers.get(h);
+    if (v) headers.set(h, v);
+  }
+  return new Response(res.body, { status: 200, headers });
+}
+
+export async function reenviarEliminacion(path: string) {
+  const token = await getSessionToken();
+  if (!token) return sesionExpirada();
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+  });
+  if (res.status === 204) return new Response(null, { status: 204 });
+  const data: unknown = await res.json().catch(() => null);
+  return NextResponse.json(data, { status: res.status });
+}
+
+/** Reenvía el formulario multipart de una subida. */
+export async function reenviarSubida(request: NextRequest, path: string) {
+  const token = await getSessionToken();
+  if (!token) return sesionExpirada();
+  const form = await request.formData();
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: form,
+    cache: "no-store",
+  });
+  if (res.status === 413) {
+    return NextResponse.json({ message: "El archivo supera el tamaño máximo permitido" }, { status: 413 });
+  }
+  const data: unknown = await res.json().catch(() => null);
+  return NextResponse.json(data, { status: res.status });
+}
