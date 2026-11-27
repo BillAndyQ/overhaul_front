@@ -169,3 +169,104 @@ export function formatFechaHora(iso: string) {
     timeStyle: "short",
   }).format(new Date(iso));
 }
+
+// --- OT Personas (RF-15, RF-16) ---
+
+/** Catálogos mínimos con alta rápida desde el formulario. */
+export type TipoCatalogo = "proyecto" | "curso" | "instructor";
+
+export type ItemCatalogo = { id: number; nombre: string };
+
+export type Modalidad = "presencial" | "virtual";
+
+export const MODALIDAD_LABELS: Record<Modalidad, string> = {
+  presencial: "Presencial",
+  virtual: "Virtual",
+};
+
+export const NUMERO_VECES_LABELS: Record<number, string> = { 1: "1ra", 2: "2da", 3: "3ra" };
+
+export type OpcionesOtPersonas = {
+  modalidades: Modalidad[];
+  certificadoras: Certificadora[];
+};
+
+/** Datos del participante tal como se editan en el formulario. */
+export type PersonaInput = {
+  dni: string;
+  nombres: string;
+  apellidos: string;
+  numeroVeces: number | null;
+  aprobo: boolean | null;
+  comentarios: string;
+};
+
+export type OtPersonasInput = {
+  empresaId: number | null;
+  proyectoId: number | null;
+  modalidad: Modalidad | "";
+  cursoId: number | null;
+  fechaCurso: string;
+  instructorId: number | null;
+  certificadora: Certificadora | "";
+  personas: PersonaInput[];
+};
+
+/** En la edición, los participantes existentes llevan su `id`; los nuevos no. */
+export type OtPersonasUpdateInput = Omit<OtPersonasInput, "personas"> & {
+  version: number;
+  personas: Array<PersonaInput & { id?: string }>;
+};
+
+/** GET /ot-personas/historial: sugerencia del N° de veces y nombres según el DNI. */
+export type HistorialPersona = {
+  dni: string;
+  nombres: string | null;
+  apellidos: string | null;
+  participaciones: number;
+  numeroVecesSugerido: number;
+};
+
+export type OtPersonasResumen = {
+  id: string;
+  codigo: string;
+  empresa: Empresa;
+  proyecto: ItemCatalogo;
+  curso: ItemCatalogo;
+  modalidad: Modalidad;
+  fechaCurso: string;
+  estado: EstadoOt;
+  cantidadPersonas: number;
+  cantidadAprobados: number;
+  createdAt: string;
+};
+
+export type PersonaDetalle = {
+  id: string;
+  item: number;
+  codigo: string;
+  dni: string;
+  nombres: string;
+  apellidos: string;
+  numeroVeces: number;
+  aprobo: boolean;
+  comentarios: string | null;
+};
+
+export type OtPersonasDetalle = {
+  id: string;
+  codigo: string;
+  estado: EstadoOt;
+  /** Control de edición simultánea. */
+  version: number;
+  empresa: Empresa;
+  proyecto: ItemCatalogo;
+  modalidad: Modalidad;
+  curso: ItemCatalogo;
+  fechaCurso: string;
+  instructor: ItemCatalogo;
+  certificadora: Certificadora;
+  creadoPor: UsuarioResumen;
+  createdAt: string;
+  personas: PersonaDetalle[];
+};

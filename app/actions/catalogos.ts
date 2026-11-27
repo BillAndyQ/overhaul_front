@@ -1,0 +1,33 @@
+"use server";
+
+import { api } from "@/app/lib/api";
+import { type ActionResult, aErrores } from "@/app/lib/action-result";
+import type { Empresa, ItemCatalogo, TipoCatalogo } from "@/app/lib/ot";
+
+/** Registra una empresa nueva desde el formulario de una OT. */
+export async function crearEmpresa(input: { razonSocial: string; ruc: string }): Promise<ActionResult<Empresa>> {
+  try {
+    const empresa = await api<Empresa>("/empresas", { method: "POST", body: input });
+    return { ok: true, data: empresa };
+  } catch (error) {
+    return { ok: false, errors: aErrores(error) };
+  }
+}
+
+const RUTAS: Record<TipoCatalogo, string> = {
+  proyecto: "/proyectos",
+  curso: "/cursos",
+  instructor: "/instructores",
+};
+
+/** Alta rápida de un proyecto, curso o instructor desde el formulario de OT Personas. */
+export async function crearItemCatalogo(tipo: TipoCatalogo, nombre: string): Promise<ActionResult<ItemCatalogo>> {
+  const ruta = RUTAS[tipo];
+  if (!ruta) return { ok: false, errors: ["Catálogo no válido"] };
+  try {
+    const item = await api<ItemCatalogo>(ruta, { method: "POST", body: { nombre } });
+    return { ok: true, data: item };
+  } catch (error) {
+    return { ok: false, errors: aErrores(error) };
+  }
+}

@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { actualizarOtEquipos, crearEmpresa, crearOtEquipos } from "@/app/actions/ot-equipos";
+import { actualizarOtEquipos, crearOtEquipos } from "@/app/actions/ot-equipos";
+import { EmpresaField, Field } from "@/app/components/form-fields";
 import {
   cardClass,
   inputClass,
-  labelClass,
   primaryButtonClass,
   secondaryButtonClass,
   tdClass,
@@ -365,146 +365,5 @@ function RowButton({
     >
       {children}
     </button>
-  );
-}
-
-function Field({
-  label,
-  htmlFor,
-  optional,
-  className = "",
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  optional?: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={htmlFor} className={labelClass}>
-        {label}
-        {optional && <span className="ml-1 font-normal text-zinc-400">(opcional)</span>}
-      </label>
-      {children}
-    </div>
-  );
-}
-
-function EmpresaField({
-  empresas,
-  value,
-  onChange,
-  onCreated,
-}: {
-  empresas: Empresa[];
-  value: number | null;
-  onChange: (id: number | null) => void;
-  onCreated: (empresa: Empresa) => void;
-}) {
-  const [creando, setCreando] = useState(false);
-  const [razonSocial, setRazonSocial] = useState("");
-  const [ruc, setRuc] = useState("");
-  const [errors, setErrors] = useState<string[]>([]);
-  const [pending, startTransition] = useTransition();
-  const seleccionada = empresas.find((e) => e.id === value);
-
-  function guardar() {
-    setErrors([]);
-    startTransition(async () => {
-      const result = await crearEmpresa({ razonSocial, ruc });
-      if (result.ok) {
-        onCreated(result.data);
-        setCreando(false);
-        setRazonSocial("");
-        setRuc("");
-      } else {
-        setErrors(result.errors);
-      }
-    });
-  }
-
-  return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between">
-        <label htmlFor="empresa" className={labelClass}>
-          Empresa
-        </label>
-        {!creando && (
-          <button
-            type="button"
-            onClick={() => setCreando(true)}
-            className="text-xs font-medium text-[#0b2a5b] hover:underline dark:text-blue-300"
-          >
-            + Nueva empresa
-          </button>
-        )}
-      </div>
-      <select
-        id="empresa"
-        value={value ?? ""}
-        onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
-        className={inputClass}
-      >
-        <option value="">Seleccione…</option>
-        {empresas.map((empresa) => (
-          <option key={empresa.id} value={empresa.id}>
-            {empresa.razonSocial} — {empresa.ruc}
-          </option>
-        ))}
-      </select>
-      {seleccionada && <p className="text-xs text-zinc-500 dark:text-zinc-400">RUC: {seleccionada.ruc}</p>}
-
-      {creando && (
-        <div className="mt-2 rounded-xl border border-black/[.08] bg-zinc-50 p-3 dark:border-white/[.12] dark:bg-white/[.03]">
-          <p className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Registrar empresa</p>
-          <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_9rem]">
-            <input
-              aria-label="Razón social"
-              value={razonSocial}
-              onChange={(e) => setRazonSocial(e.target.value)}
-              maxLength={200}
-              placeholder="Razón social"
-              className={inputClass}
-            />
-            <input
-              aria-label="RUC"
-              value={ruc}
-              onChange={(e) => setRuc(e.target.value.replace(/\D/g, ""))}
-              inputMode="numeric"
-              maxLength={11}
-              placeholder="RUC (11 dígitos)"
-              className={inputClass}
-            />
-          </div>
-          {errors.length > 0 && (
-            <p role="alert" className="mt-2 text-xs text-red-600 dark:text-red-400">
-              {errors.join(". ")}
-            </p>
-          )}
-          <div className="mt-3 flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setCreando(false);
-                setErrors([]);
-              }}
-              className="h-8 rounded-full px-3 text-xs font-medium text-zinc-600 hover:bg-black/[.05] dark:text-zinc-300 dark:hover:bg-white/[.08]"
-            >
-              Cancelar
-            </button>
-            <button
-              type="button"
-              onClick={guardar}
-              disabled={pending}
-              className="h-8 rounded-full bg-[#0b2a5b] px-3 text-xs font-medium text-white hover:bg-[#123a7a] disabled:opacity-60 dark:bg-[#1e4fa3]"
-            >
-              {pending ? "Guardando…" : "Guardar empresa"}
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
   );
 }
