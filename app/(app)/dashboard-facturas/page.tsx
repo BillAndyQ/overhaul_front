@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FiltroPeriodo from "@/app/components/filtro-periodo";
+import GraficoColumnasMes, { type PuntoMes } from "@/app/components/grafico-columnas-mes";
 import PartesTile from "@/app/components/partes-tile";
 import StatTile from "@/app/components/stat-tile";
+import { cardClass } from "@/app/components/ui";
 import { api } from "@/app/lib/api";
 import { formatMonto, TIPO_OT_LABELS, type TipoOt } from "@/app/lib/facturas";
 import { formatFechaHora } from "@/app/lib/ot";
@@ -23,6 +25,8 @@ type ResumenDashboardFacturas = {
   cobranza: { cobrado: Grupo; porCobrar: Grupo };
   /** RF-DF-04: montos de detracción (en soles). */
   detraccion: { cantidad: number; monto: number; pagada: Grupo; pendiente: Grupo };
+  /** RF-DF-05: un punto por mes del periodo (mes de la factura), en soles. */
+  porMes: PuntoMes[];
   generadoEn: string;
 };
 
@@ -31,12 +35,17 @@ type Grupo = { cantidad: number; monto: number };
 /** "1 factura" / "3 facturas" */
 const facturas = (n: number) => `${n} ${n === 1 ? "factura" : "facturas"}`;
 const soles = (monto: number) => formatMonto(monto, "PEN");
+/** "2026-08", "2026-11" -> "08/2026 – 11/2026" (o un solo mes). */
+const rangoMeses = (desde: string, hasta: string) => {
+  const f = (m: string) => `${m.slice(5, 7)}/${m.slice(0, 4)}`;
+  return desde === hasta ? f(desde) : `${f(desde)} – ${f(hasta)}`;
+};
 
 type SearchParams = Promise<{ desde?: string; hasta?: string; periodo?: string; tipo?: string }>;
 
 const RUTA = "/dashboard-facturas";
 
-/** Dashboard de Facturación (sección 3.6.1 del requerimiento). Hoy: RF-DF-01 a RF-DF-04. */
+/** Dashboard de Facturación (sección 3.6.1 del requerimiento). Hoy: RF-DF-01 a RF-DF-05. */
 export default function DashboardFacturasPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <ModulePage
@@ -59,7 +68,7 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
   if (periodo.desde) query.set("desde", periodo.desde);
   if (periodo.hasta) query.set("hasta", periodo.hasta);
   if (tipo) query.set("tipo", tipo);
-  const { resumen: r, cobranza, detraccion, generadoEn } = await api<ResumenDashboardFacturas>(`/dashboard-facturas/resumen?${query}`);
+  const { resumen: r, cobranza, detraccion, porMes, generadoEn } = await api<ResumenDashboardFacturas>(`/dashboard-facturas/resumen?${query}`);
   const rango = textoPeriodo(periodo.desde, periodo.hasta);
   const alcance = `${tipo ? `OT de ${TIPO_OT_LABELS[tipo]}` : "Todas las OT"} · ${rango}`;
   const conversion = r.cantidadDolares
@@ -144,6 +153,19 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
             nota={`${facturas(detraccion.cantidad)} con detracción · Total ${soles(detraccion.monto)} (en soles)`}
           />
       </div>
+      {/* RF-DF-05: a lo ancho, debajo de las tarjetas */}
+      <section aria-labelledby="titulo-por-mes" className={`${cardClass} flex flex-col gap-3 p-5`}>
+        <div>
+          <h2 id="titulo-por-mes" className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+            Facturación por mes
+          </h2>
+          <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            Por mes de la factura, en soles ·{" "}
+            {porMes.length ? rangoMeses(porMes[0].mes, porMes[porMes.length - 1].mes) : rango}
+          </p>
+        </div>
+        <GraficoColumnasMes puntos={porMes} descripcion={`Facturado y cobrado por mes, en soles, ${alcance}`} />
+      </section>
       <p className="text-xs text-zinc-500 dark:text-zinc-400">Actualizado: {formatFechaHora(generadoEn)}</p>
     </div>
   );
