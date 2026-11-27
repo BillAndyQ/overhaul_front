@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import FiltroPeriodo from "@/app/components/filtro-periodo";
+import { ReporteEncabezado, ReportePaginacion } from "@/app/components/reporte-encabezado";
 import StatTile from "@/app/components/stat-tile";
-import { cardClass, primaryButtonClass, secondaryButtonClass, tdClass, thClass } from "@/app/components/ui";
+import { cardClass, tdClass, thClass } from "@/app/components/ui";
 import { api } from "@/app/lib/api";
 import { formatMonto, type Moneda } from "@/app/lib/facturas";
 import { formatFecha, TIPO_SERVICIO_LABELS, type TipoServicio } from "@/app/lib/ot";
@@ -72,28 +72,9 @@ async function Reporte({ searchParams }: { searchParams: SearchParams }) {
   const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   const rango = textoPeriodo(periodo.desde, periodo.hasta);
   const rangoQuery = queryDeRango(periodo.desde, periodo.hasta);
-  // El Excel trae todas las filas del periodo (no solo esta página)
-  const excel = `/api/reportes/equipos-facturados/excel?${new URLSearchParams(
-    Object.entries({ desde: periodo.desde, hasta: periodo.hasta }).filter((par): par is [string, string] => Boolean(par[1])),
-  )}`;
-
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <FiltroPeriodo ruta={RUTA} periodo={periodo} hoy={hoy} />
-        {/* Enlace de descarga normal: funciona sin JavaScript; el navegador guarda el .xlsx */}
-        <a href={excel} download className={primaryButtonClass}>
-          Descargar Excel
-        </a>
-      </div>
-      {periodo.aviso && (
-        <p
-          role="status"
-          className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200"
-        >
-          {periodo.aviso}
-        </p>
-      )}
+      <ReporteEncabezado ruta={RUTA} api="/api/reportes/equipos-facturados" periodo={periodo} hoy={hoy} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatTile label="Equipos facturados" value={totales.equipos} nota={`En ${totales.facturas} ${totales.facturas === 1 ? "factura" : "facturas"} · ${rango}`} />
@@ -156,23 +137,14 @@ async function Reporte({ searchParams }: { searchParams: SearchParams }) {
             </table>
           </div>
 
-          <nav aria-label="Paginación" className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
-            <span>
-              {total} {total === 1 ? "equipo" : "equipos"} · página {page} de {totalPaginas}
-            </span>
-            <div className="flex gap-2">
-              {page > 1 && (
-                <Link href={`${RUTA}?${rangoQuery}&page=${page - 1}`} className={secondaryButtonClass}>
-                  Anterior
-                </Link>
-              )}
-              {page < totalPaginas && (
-                <Link href={`${RUTA}?${rangoQuery}&page=${page + 1}`} className={secondaryButtonClass}>
-                  Siguiente
-                </Link>
-              )}
-            </div>
-          </nav>
+          <ReportePaginacion
+            ruta={RUTA}
+            rangoQuery={rangoQuery}
+            page={page}
+            totalPaginas={totalPaginas}
+            total={total}
+            unidad={["equipo", "equipos"]}
+          />
         </>
       )}
     </div>

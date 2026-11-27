@@ -63,3 +63,16 @@ export async function reenviarSubida(request: NextRequest, path: string) {
   const data: unknown = await res.json().catch(() => null);
   return NextResponse.json(data, { status: res.status });
 }
+
+/**
+ * Descarga del Excel de un reporte (RF-37 a RF-44): reenvía solo `desde` y `hasta` válidos
+ * (AAAA-MM-DD) a `GET {ruta}/excel` del backend, sin caché.
+ */
+export function reenviarExcelReporte(request: NextRequest, ruta: string) {
+  const query = new URLSearchParams();
+  for (const clave of ["desde", "hasta"]) {
+    const valor = request.nextUrl.searchParams.get(clave);
+    if (valor && /^\d{4}-\d{2}-\d{2}$/.test(valor)) query.set(clave, valor);
+  }
+  return reenviarDescarga(`${ruta}/excel?${query}`, { sinCache: true });
+}
