@@ -1,0 +1,62 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import Icon from "@/app/components/icon";
+import { getCurrentUser, getPermissions } from "@/app/lib/dal";
+import { can, ROLE_LABELS } from "@/app/lib/definitions";
+import { NAV_ITEMS } from "@/app/lib/navigation";
+
+export const metadata: Metadata = {
+  title: "Panel",
+};
+
+export default function PanelPage() {
+  return (
+    <Suspense fallback={<div className="h-40 animate-pulse rounded-2xl bg-black/[.04] dark:bg-white/[.06]" />}>
+      <Panel />
+    </Suspense>
+  );
+}
+
+async function Panel() {
+  const [user, permisos] = await Promise.all([getCurrentUser(), getPermissions()]);
+  const modules = NAV_ITEMS.filter((item) => item.modulo !== "panel" && can(permisos, item.modulo, "ver"));
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section>
+        <h1 className="text-2xl font-semibold tracking-tight text-black dark:text-zinc-50">
+          Bienvenido, {user.username}
+        </h1>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          Ingresó como <span className="font-medium">{ROLE_LABELS[user.role]}</span>. Las tablas de OT se
+          agregarán aquí en RF-06.
+        </p>
+      </section>
+
+      <section aria-labelledby="modulos">
+        <h2 id="modulos" className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+          Sus módulos
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {modules.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="flex h-full items-start gap-3 rounded-2xl border border-black/[.08] bg-white p-4 transition-colors hover:border-black/[.2] dark:border-white/[.145] dark:bg-zinc-950 dark:hover:border-white/[.3]"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0b2a5b]/[.08] text-[#0b2a5b] dark:bg-[#1e4fa3]/[.25] dark:text-blue-200">
+                  <Icon name={item.icon} />
+                </span>
+                <span>
+                  <span className="block text-sm font-medium text-black dark:text-zinc-50">{item.label}</span>
+                  <span className="mt-0.5 block text-xs text-zinc-500 dark:text-zinc-400">{item.description}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}

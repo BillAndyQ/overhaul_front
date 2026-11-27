@@ -1,0 +1,47 @@
+export type Role = "superadmin" | "admin" | "inspector" | "gerente" | "contador";
+
+export type User = {
+  id: string;
+  username: string;
+  role: Role;
+};
+
+export const ROLE_LABELS: Record<Role, string> = {
+  superadmin: "Superadmin",
+  admin: "Administrador",
+  inspector: "Inspector",
+  gerente: "Gerente",
+  contador: "Contador",
+};
+
+// Deben coincidir con overhaul_back/src/permisos/permisos.config.ts
+export type Modulo =
+  | "panel"
+  | "ot_equipo"
+  | "ot_persona"
+  | "inscripcion"
+  | "factura"
+  | "compra"
+  | "empresa"
+  | "curso"
+  | "reporte"
+  | "usuario";
+
+export type Accion = "ver" | "crear" | "editar" | "eliminar" | "cerrar";
+
+/** Respuesta de GET /auth/permisos */
+export type Permisos = {
+  modulos: Partial<Record<Modulo, Accion[]>>;
+  campos: Partial<Record<Modulo, Record<string, Array<"ver" | "editar">>>>;
+};
+
+/** ¿El rol puede realizar la acción en el módulo? Solo para la interfaz: el backend vuelve a validar. */
+export function can(permisos: Permisos, modulo: Modulo, accion: Accion = "ver") {
+  return permisos.modulos[modulo]?.includes(accion) ?? false;
+}
+
+/** ¿El rol puede ver/editar el campo? Si el campo no está restringido, manda el módulo. */
+export function canField(permisos: Permisos, modulo: Modulo, campo: string, accion: "ver" | "editar" = "ver") {
+  const regla = permisos.campos[modulo]?.[campo];
+  return regla ? regla.includes(accion) : can(permisos, modulo, accion);
+}
