@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import ClientesTile, { type ClienteDashboard } from "@/app/components/clientes-tile";
+import FiltroPeriodo from "@/app/components/filtro-periodo";
 import GraficoLineas from "@/app/components/grafico-lineas";
 import PartesTile from "@/app/components/partes-tile";
 import StatTile from "@/app/components/stat-tile";
@@ -8,7 +9,6 @@ import { api } from "@/app/lib/api";
 import { formatFechaHora } from "@/app/lib/ot";
 import { fechaLima, leerPeriodo, textoPeriodo } from "@/app/lib/periodo";
 import ModulePage from "../module-page";
-import FiltroPeriodo from "./filtro-periodo";
 
 export const metadata: Metadata = {
   title: "Dashboard OT Equipos",
@@ -65,7 +65,7 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
   return (
     <div className="flex flex-col gap-4">
       {/* RF-DE-03: el periodo se aplica a todos los indicadores de abajo (RF-DE-11) */}
-      <FiltroPeriodo periodo={periodo} hoy={hoy} />
+      <FiltroPeriodo ruta="/dashboard-equipos" periodo={periodo} hoy={hoy} />
       {periodo.aviso && (
         <p
           role="status"

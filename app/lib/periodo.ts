@@ -1,5 +1,6 @@
 /**
- * RF-DE-03: periodo del dashboard por fecha de registro de la OT, siempre en hora de Lima.
+ * Periodo de los dashboards, con fechas en hora de Lima. OT Equipos (RF-DE-03) filtra por fecha
+ * de registro de la OT; OT Personas (RF-DP-03), por fecha del curso.
  * En la URL: ?desde=AAAA-MM-DD&hasta=AAAA-MM-DD, o ?periodo=todo. Sin nada: mes actual.
  */
 

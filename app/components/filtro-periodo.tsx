@@ -6,10 +6,23 @@ import { type PeriodoElegido, PRESETS, queryDeRango, rangoDePreset } from "@/app
 const inputCompacto = inputClass.replace("h-10 w-full", "h-9 w-auto");
 
 /**
- * RF-DE-03: una sola fila encima de los indicadores. Primero los accesos rápidos y luego el
- * rango personalizado. Todo queda en la URL (se puede recargar o compartir) y funciona sin JavaScript.
+ * Filtro de periodo de los dashboards (RF-DE-03, RF-DP-03): una sola fila encima de los indicadores.
+ * Primero los accesos rápidos y luego el rango personalizado. Todo queda en la URL de `ruta`
+ * (se puede recargar o compartir) y funciona sin JavaScript.
  */
-export default function FiltroPeriodo({ periodo, hoy }: { periodo: PeriodoElegido; hoy: string }) {
+export default function FiltroPeriodo({
+  ruta,
+  periodo,
+  hoy,
+  permitirFuturo = false,
+}: {
+  /** Página del dashboard, p. ej. "/dashboard-equipos". */
+  ruta: string;
+  periodo: PeriodoElegido;
+  hoy: string;
+  /** Si "desde" puede ser posterior a hoy (p. ej. cursos programados en OT Personas). */
+  permitirFuturo?: boolean;
+}) {
   return (
     <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
       <nav aria-label="Periodo" className="flex flex-wrap gap-1 rounded-xl bg-black/[.04] p-1 dark:bg-white/[.06]">
@@ -19,7 +32,7 @@ export default function FiltroPeriodo({ periodo, hoy }: { periodo: PeriodoElegid
           return (
             <Link
               key={p.id}
-              href={`/dashboard-equipos?${queryDeRango(r.desde, r.hasta)}`}
+              href={`${ruta}?${queryDeRango(r.desde, r.hasta)}`}
               aria-current={activo ? "true" : undefined}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 activo
@@ -34,7 +47,7 @@ export default function FiltroPeriodo({ periodo, hoy }: { periodo: PeriodoElegid
       </nav>
 
       {/* Rango personalizado: formulario GET */}
-      <form action="/dashboard-equipos" className="flex flex-wrap items-end gap-2">
+      <form action={ruta} className="flex flex-wrap items-end gap-2">
         <div className="flex flex-col gap-1">
           <label htmlFor="desde" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
             Desde
@@ -44,7 +57,7 @@ export default function FiltroPeriodo({ periodo, hoy }: { periodo: PeriodoElegid
             name="desde"
             type="date"
             defaultValue={periodo.desde ?? ""}
-            max={hoy}
+            max={permitirFuturo ? undefined : hoy}
             className={inputCompacto}
           />
         </div>

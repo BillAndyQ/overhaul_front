@@ -35,6 +35,7 @@ export type Modulo =
   | "ot_equipo"
   | "dashboard_equipo"
   | "ot_persona"
+  | "dashboard_persona"
   | "inscripcion"
   | "factura"
   | "compra"
