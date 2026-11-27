@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import FiltroPeriodo from "@/app/components/filtro-periodo";
+import PartesTile from "@/app/components/partes-tile";
 import StatTile from "@/app/components/stat-tile";
 import { api } from "@/app/lib/api";
 import { formatFechaHora } from "@/app/lib/ot";
@@ -17,12 +18,14 @@ type ResumenDashboardPersonas = {
   totalOrdenes: number;
   /** RF-DP-01: cada registro de una persona en una OT (la misma persona en dos cursos cuenta dos veces). */
   totalParticipantes: number;
+  /** RF-DP-02: estado de avance (pendiente = sin certificados; en proceso = algún participante con certificado). */
+  porEstado: { pendientes: number; enProceso: number; cerradas: number };
   generadoEn: string;
 };
 
 type SearchParams = Promise<{ desde?: string; hasta?: string; periodo?: string }>;
 
-/** Dashboard de OT Personas (sección 3.4.1 del requerimiento). Hoy: RF-DP-01 con el filtro de periodo. */
+/** Dashboard de OT Personas (sección 3.4.1 del requerimiento). Hoy: RF-DP-01 a RF-DP-03. */
 export default function DashboardPersonasPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <ModulePage
@@ -44,6 +47,7 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
   if (periodo.hasta) query.set("hasta", periodo.hasta);
   const resumen = await api<ResumenDashboardPersonas>(`/dashboard-personas/resumen?${query}`);
   const rango = textoPeriodo(periodo.desde, periodo.hasta);
+  const { pendientes, enProceso, cerradas } = resumen.porEstado;
 
   return (
     <div className="flex flex-col gap-4">
@@ -74,6 +78,16 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
           value={resumen.totalParticipantes}
           nota="Personas inscritas en esas OT (cada curso cuenta por separado)"
           enlace={{ href: "/ot-personas/certificados", texto: "Ver certificados →" }}
+        />
+        {/* RF-DP-02: misma regla y colores que en el dashboard de OT Equipos */}
+        <PartesTile
+          label="Órdenes por estado"
+          partes={[
+            { clave: "pendientes", nombre: "Pendientes", valor: pendientes },
+            { clave: "enProceso", nombre: "En proceso", valor: enProceso },
+            { clave: "cerradas", nombre: "Cerradas", valor: cerradas },
+          ]}
+          nota="Pendiente: ningún certificado cargado · En proceso: algún participante ya tiene certificado"
         />
       </div>
       <p className="text-xs text-zinc-500 dark:text-zinc-400">Actualizado: {formatFechaHora(resumen.generadoEn)}</p>
