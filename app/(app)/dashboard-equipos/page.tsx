@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ClientesTile, { type ClienteDashboard } from "@/app/components/clientes-tile";
 import GraficoLineas from "@/app/components/grafico-lineas";
 import PartesTile from "@/app/components/partes-tile";
 import StatTile from "@/app/components/stat-tile";
@@ -21,12 +22,14 @@ type ResumenDashboard = {
   porEstado: { pendientes: number; enProceso: number; cerradas: number };
   /** RF-DE-04: un punto por día del periodo (fecha de registro, hora de Lima). */
   porDia: Array<{ fecha: string; cantidad: number }>;
+  /** RF-DE-05: empresas con OT en el periodo (= clientes activos), de más a menos órdenes. */
+  clientes: { activos: number; lista: ClienteDashboard[] };
   generadoEn: string;
 };
 
 type SearchParams = Promise<{ desde?: string; hasta?: string; periodo?: string }>;
 
-/** Dashboard de OT Equipos (sección 3.3.1 del requerimiento). Hoy: RF-DE-01 a RF-DE-04. */
+/** Dashboard de OT Equipos (sección 3.3.1 del requerimiento). Hoy: RF-DE-01 a RF-DE-05. */
 export default function DashboardEquiposPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <ModulePage
@@ -93,6 +96,8 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
           ]}
           nota="Pendiente: sin archivos cargados · En proceso: algún equipo ya tiene archivos"
         />
+        {/* RF-DE-05: media fila en pantallas grandes */}
+        <ClientesTile activos={resumen.clientes.activos} lista={resumen.clientes.lista} rango={rango} />
         {/* RF-DE-04: ocupa todo el ancho */}
         <section aria-labelledby="titulo-por-dia" className={`${cardClass} flex flex-col gap-3 p-5 sm:col-span-2 xl:col-span-4`}>
           <div className="flex flex-wrap items-baseline justify-between gap-2">
