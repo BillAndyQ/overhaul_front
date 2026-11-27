@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { api } from "@/app/lib/api";
 import { type ActionResult, aErrores } from "@/app/lib/action-result";
 import type { Empresa, ItemCatalogo, TipoCatalogo } from "@/app/lib/ot";
@@ -8,6 +9,21 @@ import type { Empresa, ItemCatalogo, TipoCatalogo } from "@/app/lib/ot";
 export async function crearEmpresa(input: { razonSocial: string; ruc: string }): Promise<ActionResult<Empresa>> {
   try {
     const empresa = await api<Empresa>("/empresas", { method: "POST", body: input });
+    revalidatePath("/empresas");
+    return { ok: true, data: empresa };
+  } catch (error) {
+    return { ok: false, errors: aErrores(error) };
+  }
+}
+
+/** RF-31: edita razón social, RUC o estado de una empresa. */
+export async function actualizarEmpresa(
+  id: number,
+  input: { razonSocial?: string; ruc?: string; activa?: boolean },
+): Promise<ActionResult<Empresa>> {
+  try {
+    const empresa = await api<Empresa>(`/empresas/${encodeURIComponent(String(id))}`, { method: "PATCH", body: input });
+    revalidatePath("/empresas");
     return { ok: true, data: empresa };
   } catch (error) {
     return { ok: false, errors: aErrores(error) };

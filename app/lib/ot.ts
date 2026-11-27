@@ -26,7 +26,20 @@ export const ESTADO_LABELS: Record<EstadoOt, string> = {
   cerrada: "Cerrada",
 };
 
-export type Empresa = { id: number; razonSocial: string; ruc: string };
+/** `activa` viene del backend; una empresa desactivada no se ofrece en OT nuevas (RF-31). */
+export type Empresa = { id: number; razonSocial: string; ruc: string; activa?: boolean };
+
+/** RF-31: fila de la pantalla de Empresas (GET /empresas/lista). */
+export type EmpresaGestion = Required<Empresa> & { otEquipos: number; otPersonas: number; createdAt: string };
+
+/**
+ * Empresas para el selector de una OT: las activas más la que la OT ya tiene, aunque esté
+ * desactivada (una OT antigua conserva su empresa).
+ */
+export function empresasParaOt(activas: Empresa[], actual?: Empresa): Empresa[] {
+  if (!actual || activas.some((e) => e.id === actual.id)) return activas;
+  return [...activas, actual].sort((a, b) => a.razonSocial.localeCompare(b.razonSocial));
+}
 
 export type UsuarioResumen = { id: string; username: string };
 

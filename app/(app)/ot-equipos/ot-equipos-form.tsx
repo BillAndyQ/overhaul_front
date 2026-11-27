@@ -21,6 +21,7 @@ import {
   type OtEquiposDetalle,
   TIPO_SERVICIO_LABELS,
   type TipoServicio,
+  empresasParaOt,
 } from "@/app/lib/ot";
 import EquipoModal from "./equipo-modal";
 
@@ -62,7 +63,7 @@ export default function OtEquiposForm({
   opciones: OpcionesOtEquipos;
   ot?: OtEquiposDetalle;
 }) {
-  const [empresas, setEmpresas] = useState(empresasIniciales);
+  const [empresas, setEmpresas] = useState(() => empresasParaOt(empresasIniciales, ot?.empresa));
   const [empresaId, setEmpresaId] = useState<number | null>(ot?.empresa.id ?? null);
   const [lugar, setLugar] = useState(ot?.lugar ?? "");
   const [descripcion, setDescripcion] = useState(ot?.descripcionServicio ?? "");

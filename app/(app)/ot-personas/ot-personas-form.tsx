@@ -16,6 +16,7 @@ import {
   type OtPersonasDetalle,
   type PersonaInput,
   type TipoCatalogo,
+  empresasParaOt,
 } from "@/app/lib/ot";
 import AproboBadge from "./aprobo-badge";
 import PersonaModal from "./persona-modal";
@@ -58,7 +59,7 @@ export default function OtPersonasForm({
   opciones: OpcionesOtPersonas;
   ot?: OtPersonasDetalle;
 }) {
-  const [empresas, setEmpresas] = useState(empresasIniciales);
+  const [empresas, setEmpresas] = useState(() => empresasParaOt(empresasIniciales, ot?.empresa));
   const [catalogos, setCatalogos] = useState(catalogosIniciales);
   const [empresaId, setEmpresaId] = useState<number | null>(ot?.empresa.id ?? null);
   const [proyectoId, setProyectoId] = useState<number | null>(ot?.proyecto.id ?? null);

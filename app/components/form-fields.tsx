@@ -169,6 +169,7 @@ export function EmpresaField({
         {empresas.map((empresa) => (
           <option key={empresa.id} value={empresa.id}>
             {empresa.razonSocial} — {empresa.ruc}
+            {empresa.activa === false && " (desactivada)"}
           </option>
         ))}
       </select>
