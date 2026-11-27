@@ -5,6 +5,7 @@ import { api } from "@/app/lib/api";
 import { formatFechaHora, type OtResumen, type Paginado } from "@/app/lib/ot";
 import ModulePage from "../module-page";
 import EstadoBadge from "./estado-badge";
+import OtEquiposTabs from "./ot-equipos-tabs";
 
 export const metadata: Metadata = {
   title: "OT Equipos",
@@ -15,7 +16,10 @@ const POR_PAGINA = 20;
 export default function OtEquiposPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   return (
     <ModulePage modulo="ot_equipo" nuevo={{ href: "/ot-equipos/nueva", label: "Nueva OT" }}>
-      <OtEquiposTable searchParams={searchParams} />
+      <div className="flex flex-col gap-4">
+        <OtEquiposTabs activo="ordenes" />
+        <OtEquiposTable searchParams={searchParams} />
+      </div>
     </ModulePage>
   );
 }

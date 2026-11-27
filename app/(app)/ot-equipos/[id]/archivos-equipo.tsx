@@ -12,6 +12,7 @@ import {
   TIPO_ARCHIVO_LABELS,
   type TipoArchivo,
 } from "@/app/lib/ot";
+import ArchivosBadges from "../archivos-badges";
 
 type Permisos = Record<TipoArchivo, boolean>;
 const DOCUMENTOS: TipoArchivo[] = ["certificado", "informe_final", "informe_campo"];
@@ -53,26 +54,12 @@ export default function ArchivosEquipo({
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex gap-1" aria-label="Resumen de archivos">
-        {DOCUMENTOS.map((tipo) => (
-          <span
-            key={tipo}
-            title={`${TIPO_ARCHIVO_LABELS[tipo]}: ${tiene(tipo) ? "cargado" : "pendiente"}`}
-            className={`rounded px-1.5 py-0.5 text-[11px] font-semibold ${
-              tiene(tipo)
-                ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 dark:bg-emerald-950/50 dark:text-emerald-300"
-                : "bg-zinc-100 text-zinc-400 dark:bg-white/[.06] dark:text-zinc-500"
-            }`}
-          >
-            {tipo === "certificado" ? "CERT" : tipo === "informe_final" ? "IF" : "IC"}
-          </span>
-        ))}
-        <span
-          className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-semibold text-zinc-600 dark:bg-white/[.06] dark:text-zinc-300"
-        >
-          {fotos.length} {fotos.length === 1 ? "foto" : "fotos"}
-        </span>
-      </div>
+      <ArchivosBadges
+        certificado={tiene("certificado")}
+        informeFinal={tiene("informe_final")}
+        informeCampo={tiene("informe_campo")}
+        fotos={fotos.length}
+      />
       <button
         type="button"
         onClick={() => setAbierto(true)}

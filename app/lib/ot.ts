@@ -54,6 +54,21 @@ export type OtEquiposInput = {
   equipos: EquipoInput[];
 };
 
+/** RF-13: resultado de la búsqueda de equipos (GET /ot-equipos/equipos). */
+export type EquipoBusqueda = {
+  id: string;
+  codigo: string;
+  placa: string;
+  tipoServicio: TipoServicio;
+  tipoUnidad: string;
+  certificadora: Certificadora;
+  fechaServicio: string;
+  inspector: UsuarioResumen;
+  ot: { id: string; codigo: string; estado: EstadoOt };
+  empresa: Empresa;
+  archivos: { certificado: boolean; informeFinal: boolean; informeCampo: boolean; fotos: number };
+};
+
 /** RF-10: en la edición, los equipos existentes llevan su `id`; los nuevos no. */
 export type OtEquiposUpdateInput = Omit<OtEquiposInput, "equipos"> & {
   version: number;
