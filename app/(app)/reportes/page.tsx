@@ -21,7 +21,12 @@ const REPORTES: Array<{ rf: string; titulo: string; descripcion: string; href?: 
     descripcion: "Cada participante incluido en una factura del periodo, con su curso, monto, IGV y total en soles.",
     href: "/reportes/personas-facturadas",
   },
-  { rf: "RF-39", titulo: "Ingresos por empresa", descripcion: "Facturación por cliente, por mes o por año." },
+  {
+    rf: "RF-39",
+    titulo: "Ingresos por empresa",
+    descripcion: "Ingreso sin IGV de cada cliente, por mes o por año, con lo cobrado y lo por cobrar.",
+    href: "/reportes/ingresos-por-empresa",
+  },
   { rf: "RF-40", titulo: "Ingresos por mes", descripcion: "Total facturado de cada mes." },
   { rf: "RF-41", titulo: "Ingresos por tipo de servicio", descripcion: "NDT, Izaje, Mantenimiento industrial y demás." },
   { rf: "RF-42", titulo: "Ingresos por certificadora", descripcion: "OVERHAUL frente a PREXA." },

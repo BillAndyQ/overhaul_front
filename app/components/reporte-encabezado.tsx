@@ -13,19 +13,28 @@ export function ReporteEncabezado({
   api,
   periodo,
   hoy,
+  conservar = {},
+  children,
 }: {
   ruta: string;
   api: string;
   periodo: PeriodoElegido;
   hoy: string;
+  /** Otros filtros del reporte (p. ej. `corte`): se conservan al cambiar el periodo y van al Excel. */
+  conservar?: Record<string, string | undefined>;
+  /** Controles extra junto al filtro (p. ej. el corte por mes o año). */
+  children?: React.ReactNode;
 }) {
-  const fechas = Object.entries({ desde: periodo.desde, hasta: periodo.hasta }).filter(
+  const fechas = Object.entries({ desde: periodo.desde, hasta: periodo.hasta, ...conservar }).filter(
     (par): par is [string, string] => Boolean(par[1]),
   );
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <FiltroPeriodo ruta={ruta} periodo={periodo} hoy={hoy} />
+        <div className="flex flex-wrap items-end gap-3">
+          <FiltroPeriodo ruta={ruta} periodo={periodo} hoy={hoy} conservar={conservar} />
+          {children}
+        </div>
         {/* Enlace de descarga normal: funciona sin JavaScript; el navegador guarda el .xlsx */}
         <a href={`${api}/excel?${new URLSearchParams(fechas)}`} download className={primaryButtonClass}>
           Descargar Excel

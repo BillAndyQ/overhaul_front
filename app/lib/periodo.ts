@@ -71,8 +71,15 @@ export type PeriodoElegido = {
   aviso?: string;
 };
 
-/** Lee el periodo de la URL; si no es válido, usa el mes actual y lo avisa. */
-export function leerPeriodo(params: { desde?: string; hasta?: string; periodo?: string }, hoy = fechaLima()): PeriodoElegido {
+/**
+ * Lee el periodo de la URL; si no es válido, usa el periodo por defecto (el mes actual, salvo que la
+ * página pida otro, p. ej. el año actual en los reportes por mes) y lo avisa.
+ */
+export function leerPeriodo(
+  params: { desde?: string; hasta?: string; periodo?: string },
+  hoy = fechaLima(),
+  porDefecto: Preset = PRESET_POR_DEFECTO,
+): PeriodoElegido {
   const conPreset = (desde: string | null, hasta: string | null, aviso?: string): PeriodoElegido => ({
     desde,
     hasta,
@@ -90,12 +97,13 @@ export function leerPeriodo(params: { desde?: string; hasta?: string; periodo?: 
   const desde = params.desde || undefined;
   const hasta = params.hasta || undefined;
   if (desde === undefined && hasta === undefined) {
-    const r = rangoDePreset(PRESET_POR_DEFECTO, hoy);
+    const r = rangoDePreset(porDefecto, hoy);
     return conPreset(r.desde, r.hasta);
   }
   if ((desde !== undefined && !esFecha(desde)) || (hasta !== undefined && !esFecha(hasta)) || (desde && hasta && desde > hasta)) {
-    const r = rangoDePreset(PRESET_POR_DEFECTO, hoy);
-    return conPreset(r.desde, r.hasta, "El rango de fechas no era válido; se muestra el mes actual.");
+    const r = rangoDePreset(porDefecto, hoy);
+    const texto = PRESETS.find((p) => p.id === porDefecto)?.texto.toLowerCase() ?? "el periodo por defecto";
+    return conPreset(r.desde, r.hasta, `El rango de fechas no era válido; se muestra: ${texto}.`);
   }
   return conPreset(desde ?? null, hasta ?? null);
 }
