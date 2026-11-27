@@ -87,7 +87,7 @@ function EmpresaModal({ empresa, onCerrar }: { empresa?: EmpresaGestion; onCerra
         if (e.target === e.currentTarget && !pending) onCerrar();
       }}
       aria-labelledby="empresa-modal-titulo"
-      className="m-auto w-[min(100%-2rem,32rem)] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-black/[.08] bg-white p-0 text-left text-black shadow-xl backdrop:bg-black/50 dark:border-white/[.145] dark:bg-zinc-950 dark:text-zinc-50"
+      className="m-auto whitespace-normal w-[min(100%-2rem,32rem)] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-2xl border border-black/[.08] bg-white p-0 text-left text-black shadow-xl backdrop:bg-black/50 dark:border-white/[.145] dark:bg-zinc-950 dark:text-zinc-50"
     >
       <form noValidate onSubmit={guardar} className="flex max-h-[calc(100dvh-2rem)] flex-col">
         <div className="flex items-center justify-between border-b border-black/[.06] px-5 py-4 dark:border-white/[.08]">

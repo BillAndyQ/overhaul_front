@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { api } from "@/app/lib/api";
+import { type ActionResult, aErrores } from "@/app/lib/action-result";
 import { API_URL, createSession, deleteSession } from "@/app/lib/session";
 
 export type LoginState = { error: string; username: string } | undefined;
@@ -46,4 +48,18 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 export async function logout() {
   await deleteSession();
   redirect("/login");
+}
+
+/**
+ * RF-36: el usuario cambia su propia contraseña. El backend cierra sus demás sesiones y
+ * devuelve un token nuevo, que reemplaza al de esta sesión.
+ */
+export async function cambiarPassword(input: { actual: string; nueva: string }): Promise<ActionResult> {
+  try {
+    const { accessToken } = await api<{ accessToken: string }>("/auth/password", { method: "PATCH", body: input });
+    await createSession(accessToken);
+    return { ok: true, data: undefined };
+  } catch (error) {
+    return { ok: false, errors: aErrores(error) };
+  }
 }

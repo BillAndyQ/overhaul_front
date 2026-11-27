@@ -14,6 +14,20 @@ export const ROLE_LABELS: Record<Role, string> = {
   contador: "Contador",
 };
 
+/** RF-36: roles que se pueden asignar desde la pantalla (el superadmin es una cuenta técnica). */
+export const ROLES_ASIGNABLES = ["admin", "inspector", "gerente", "contador"] as const satisfies readonly Role[];
+export type RolAsignable = (typeof ROLES_ASIGNABLES)[number];
+
+/** RF-36: fila de la pantalla de Usuarios (GET /usuarios). */
+export type UsuarioGestion = {
+  id: string;
+  username: string;
+  role: RolAsignable;
+  activo: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
 // Deben coincidir con overhaul_back/src/permisos/permisos.config.ts.
 // Si no coinciden, el sidebar muestra un aviso en desarrollo (ver navigation-sync.ts).
 export type Modulo =
