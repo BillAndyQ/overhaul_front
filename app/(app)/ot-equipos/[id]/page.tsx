@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { cardClass, tdClass, thClass } from "@/app/components/ui";
+import { api, ApiError } from "@/app/lib/api";
+import { formatFecha, formatFechaHora, type OtEquiposDetalle, TIPO_SERVICIO_LABELS } from "@/app/lib/ot";
+import ModulePage from "../../module-page";
+import EstadoBadge from "../estado-badge";
+
+export const metadata: Metadata = {
+  title: "Detalle de OT",
+};
+
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ creada?: string }>;
+};
+
+export default function OtEquiposDetallePage({ params, searchParams }: Props) {
+  return (
+    <ModulePage modulo="ot_equipo" title="Orden de trabajo de equipos" description="Datos de la orden y sus equipos.">
+      <Detalle params={params} searchParams={searchParams} />
+    </ModulePage>
+  );
+}
+
+async function Detalle({ params, searchParams }: Props) {
+  const [{ id }, { creada }] = await Promise.all([params, searchParams]);
+
+  let ot: OtEquiposDetalle;
+  try {
+    ot = await api<OtEquiposDetalle>(`/ot-equipos/${encodeURIComponent(id)}`);
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
+    throw error;
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      {creada && (
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+        >
+          OT <span className="font-mono font-semibold">{ot.codigo}</span> registrada con {ot.equipos.length}{" "}
+          {ot.equipos.length === 1 ? "equipo" : "equipos"}.
+        </div>
+      )}
+
+      <section className={`${cardClass} p-5`}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <h2 className="font-mono text-xl font-semibold text-black dark:text-zinc-50">{ot.codigo}</h2>
+            <EstadoBadge estado={ot.estado} />
+          </div>
+          <Link href="/ot-equipos" className="text-sm font-medium text-[#0b2a5b] hover:underline dark:text-blue-300">
+            ← Volver a la lista
+          </Link>
+        </div>
+
+        <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Dato label="Empresa">{ot.empresa.razonSocial}</Dato>
+          <Dato label="RUC">
+            <span className="font-mono">{ot.empresa.ruc}</span>
+          </Dato>
+          <Dato label="Lugar">{ot.lugar}</Dato>
+          <Dato label="Registrada">
+            {formatFechaHora(ot.createdAt)} por {ot.creadoPor.username}
+          </Dato>
+          {ot.descripcionServicio && (
+            <Dato label="Descripción del servicio" className="sm:col-span-2 lg:col-span-4">
+              <span className="whitespace-pre-line">{ot.descripcionServicio}</span>
+            </Dato>
+          )}
+        </dl>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-base font-semibold text-black dark:text-zinc-50">
+          Equipos <span className="text-sm font-normal text-zinc-500">({ot.equipos.length})</span>
+        </h2>
+        <div className={`${cardClass} overflow-x-auto`}>
+          <table className="min-w-full divide-y divide-black/[.06] dark:divide-white/[.08]">
+            <thead className="bg-zinc-50/80 dark:bg-white/[.03]">
+              <tr>
+                <th className={thClass}>Código</th>
+                <th className={thClass}>Placa</th>
+                <th className={thClass}>Tipo de servicio</th>
+                <th className={thClass}>Tipo de unidad</th>
+                <th className={thClass}>Certificadora</th>
+                <th className={thClass}>Inspector</th>
+                <th className={thClass}>Fecha servicio</th>
+                <th className={thClass}>Observación</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-black/[.06] dark:divide-white/[.08]">
+              {ot.equipos.map((equipo) => (
+                <tr key={equipo.id}>
+                  <td className={`${tdClass} font-mono`}>{equipo.codigo}</td>
+                  <td className={`${tdClass} font-mono font-medium`}>{equipo.placa}</td>
+                  <td className={tdClass}>{TIPO_SERVICIO_LABELS[equipo.tipoServicio]}</td>
+                  <td className={tdClass}>{equipo.tipoUnidad}</td>
+                  <td className={tdClass}>{equipo.certificadora}</td>
+                  <td className={tdClass}>{equipo.inspector.username}</td>
+                  <td className={`${tdClass} tabular-nums`}>{formatFecha(equipo.fechaServicio)}</td>
+                  <td className={`${tdClass} max-w-[18rem] truncate text-zinc-500`} title={equipo.observacion ?? ""}>
+                    {equipo.observacion ?? "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Dato({ label, className = "", children }: { label: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div className={className}>
+      <dt className="text-xs font-medium uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{label}</dt>
+      <dd className="mt-1 text-sm text-zinc-900 dark:text-zinc-100">{children}</dd>
+    </div>
+  );
+}

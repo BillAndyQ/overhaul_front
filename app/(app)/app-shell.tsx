@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useState } from "react";
 import Icon from "@/app/components/icon";
 
@@ -20,13 +19,11 @@ export default function AppShell({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-  const [lastPath, setLastPath] = useState(pathname);
 
-  // Al navegar se cierra el menú en móvil
-  if (pathname !== lastPath) {
-    setLastPath(pathname);
-    setOpen(false);
+  // Al tocar un enlace del menú se cierra en móvil.
+  // (No se usa usePathname aquí: fuera de Suspense bloquearía el prerenderizado de rutas dinámicas.)
+  function closeOnLinkClick(event: React.MouseEvent<HTMLElement>) {
+    if ((event.target as HTMLElement).closest("a")) setOpen(false);
   }
 
   return (
@@ -41,6 +38,7 @@ export default function AppShell({
 
       <aside
         id="sidebar"
+        onClick={closeOnLinkClick}
         className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-black/[.08] bg-white transition-transform dark:border-white/[.145] dark:bg-zinc-950 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
           open ? "translate-x-0" : "-translate-x-full"
         }`}

@@ -1,10 +1,100 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { cardClass, secondaryButtonClass, tdClass, thClass } from "@/app/components/ui";
+import { api } from "@/app/lib/api";
+import { formatFechaHora, type OtResumen, type Paginado } from "@/app/lib/ot";
 import ModulePage from "../module-page";
+import EstadoBadge from "./estado-badge";
 
 export const metadata: Metadata = {
   title: "OT Equipos",
 };
 
-export default function Page() {
-  return <ModulePage modulo="ot_equipo" />;
+const POR_PAGINA = 20;
+
+export default function OtEquiposPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  return (
+    <ModulePage modulo="ot_equipo" nuevo={{ href: "/ot-equipos/nueva", label: "Nueva OT" }}>
+      <OtEquiposTable searchParams={searchParams} />
+    </ModulePage>
+  );
+}
+
+async function OtEquiposTable({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const page = Math.max(1, Number((await searchParams).page) || 1);
+  const { data, total } = await api<Paginado<OtResumen>>(`/ot-equipos?page=${page}&limit=${POR_PAGINA}`);
+  const totalPaginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+
+  if (total === 0) {
+    return (
+      <div className={`${cardClass} p-10 text-center`}>
+        <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Aún no hay órdenes de trabajo de equipos</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Las OT registradas aparecerán aquí.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className={`${cardClass} overflow-x-auto`}>
+        <table className="min-w-full divide-y divide-black/[.06] dark:divide-white/[.08]">
+          <thead className="bg-zinc-50/80 dark:bg-white/[.03]">
+            <tr>
+              <th className={thClass}>N° OT</th>
+              <th className={thClass}>Empresa</th>
+              <th className={thClass}>RUC</th>
+              <th className={thClass}>Lugar</th>
+              <th className={`${thClass} text-right`}>Equipos</th>
+              <th className={thClass}>Estado</th>
+              <th className={thClass}>Registrada</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-black/[.06] dark:divide-white/[.08]">
+            {data.map((ot) => (
+              <tr key={ot.id} className="transition-colors hover:bg-zinc-50 dark:hover:bg-white/[.03]">
+                <td className={tdClass}>
+                  <Link
+                    href={`/ot-equipos/${ot.id}`}
+                    className="font-mono font-medium text-[#0b2a5b] hover:underline dark:text-blue-300"
+                  >
+                    {ot.codigo}
+                  </Link>
+                </td>
+                <td className={`${tdClass} max-w-[16rem] truncate`} title={ot.empresa.razonSocial}>
+                  {ot.empresa.razonSocial}
+                </td>
+                <td className={`${tdClass} font-mono`}>{ot.empresa.ruc}</td>
+                <td className={`${tdClass} max-w-[14rem] truncate`} title={ot.lugar}>
+                  {ot.lugar}
+                </td>
+                <td className={`${tdClass} text-right tabular-nums`}>{ot.cantidadEquipos}</td>
+                <td className={tdClass}>
+                  <EstadoBadge estado={ot.estado} />
+                </td>
+                <td className={`${tdClass} text-zinc-500 dark:text-zinc-400`}>{formatFechaHora(ot.createdAt)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <nav aria-label="Paginación" className="flex items-center justify-between text-sm text-zinc-600 dark:text-zinc-400">
+        <span>
+          {total} {total === 1 ? "orden" : "órdenes"} · página {page} de {totalPaginas}
+        </span>
+        <div className="flex gap-2">
+          {page > 1 && (
+            <Link href={`/ot-equipos?page=${page - 1}`} className={secondaryButtonClass}>
+              Anterior
+            </Link>
+          )}
+          {page < totalPaginas && (
+            <Link href={`/ot-equipos?page=${page + 1}`} className={secondaryButtonClass}>
+              Siguiente
+            </Link>
+          )}
+        </div>
+      </nav>
+    </div>
+  );
 }
