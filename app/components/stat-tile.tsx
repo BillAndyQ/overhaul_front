@@ -22,7 +22,8 @@ export default function StatTile({
   return (
     <section aria-label={label} className={`${cardClass} flex flex-col gap-1 p-5`}>
       <h2 className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{label}</h2>
-      <p className="text-3xl font-semibold tabular-nums tracking-tight text-black dark:text-zinc-50">
+      {/* Cifras proporcionales: en un número grande suelto, tabular-nums lo hace ver desparejo */}
+      <p className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
         {numero.format(value)}
       </p>
       {nota && <p className="text-xs text-zinc-500 dark:text-zinc-400">{nota}</p>}
