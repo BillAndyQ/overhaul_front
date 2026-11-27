@@ -14,7 +14,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   contador: "Contador",
 };
 
-// Deben coincidir con overhaul_back/src/permisos/permisos.config.ts
+// Deben coincidir con overhaul_back/src/permisos/permisos.config.ts.
+// Si no coinciden, el sidebar muestra un aviso en desarrollo (ver navigation-sync.ts).
 export type Modulo =
   | "panel"
   | "ot_equipo"
