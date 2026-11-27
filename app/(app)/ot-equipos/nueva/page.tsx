@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { api } from "@/app/lib/api";
 import type { Empresa, OpcionesOtEquipos } from "@/app/lib/ot";
 import ModulePage from "../../module-page";
-import OtEquiposForm from "./ot-equipos-form";
+import OtEquiposForm from "../ot-equipos-form";
 
 export const metadata: Metadata = {
   title: "Nueva OT de Equipos",

@@ -54,6 +54,12 @@ export type OtEquiposInput = {
   equipos: EquipoInput[];
 };
 
+/** RF-10: en la edición, los equipos existentes llevan su `id`; los nuevos no. */
+export type OtEquiposUpdateInput = Omit<OtEquiposInput, "equipos"> & {
+  version: number;
+  equipos: Array<EquipoInput & { id?: string }>;
+};
+
 export type OtResumen = {
   id: string;
   codigo: string;
@@ -84,6 +90,8 @@ export type OtEquiposDetalle = {
   id: string;
   codigo: string;
   estado: EstadoOt;
+  /** Control de edición simultánea (RF-10). */
+  version: number;
   empresa: Empresa;
   lugar: string;
   descripcionServicio: string | null;

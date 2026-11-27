@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cardClass, tdClass, thClass } from "@/app/components/ui";
+import { cardClass, primaryButtonClass, tdClass, thClass } from "@/app/components/ui";
 import { api, ApiError } from "@/app/lib/api";
+import { getPermissions } from "@/app/lib/dal";
+import { can } from "@/app/lib/definitions";
 import { formatFecha, formatFechaHora, type OtEquiposDetalle, TIPO_SERVICIO_LABELS } from "@/app/lib/ot";
 import ModulePage from "../../module-page";
 import EstadoBadge from "../estado-badge";
@@ -13,7 +15,7 @@ export const metadata: Metadata = {
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ creada?: string }>;
+  searchParams: Promise<{ creada?: string; actualizada?: string }>;
 };
 
 export default function OtEquiposDetallePage({ params, searchParams }: Props) {
@@ -25,7 +27,7 @@ export default function OtEquiposDetallePage({ params, searchParams }: Props) {
 }
 
 async function Detalle({ params, searchParams }: Props) {
-  const [{ id }, { creada }] = await Promise.all([params, searchParams]);
+  const [{ id }, { creada, actualizada }, permisos] = await Promise.all([params, searchParams, getPermissions()]);
 
   let ot: OtEquiposDetalle;
   try {
@@ -34,6 +36,9 @@ async function Detalle({ params, searchParams }: Props) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) notFound();
     throw error;
   }
+
+  // RF-10: solo se edita con permiso y mientras la OT esté abierta
+  const puedeEditar = can(permisos, "ot_equipo", "editar") && ot.estado === "abierta";
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,6 +51,14 @@ async function Detalle({ params, searchParams }: Props) {
           {ot.equipos.length === 1 ? "equipo" : "equipos"}.
         </div>
       )}
+      {actualizada && (
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+        >
+          Cambios guardados.
+        </div>
+      )}
 
       <section className={`${cardClass} p-5`}>
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -53,9 +66,16 @@ async function Detalle({ params, searchParams }: Props) {
             <h2 className="font-mono text-xl font-semibold text-black dark:text-zinc-50">{ot.codigo}</h2>
             <EstadoBadge estado={ot.estado} />
           </div>
-          <Link href="/ot-equipos" className="text-sm font-medium text-[#0b2a5b] hover:underline dark:text-blue-300">
-            ← Volver a la lista
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/ot-equipos" className="text-sm font-medium text-[#0b2a5b] hover:underline dark:text-blue-300">
+              ← Volver a la lista
+            </Link>
+            {puedeEditar && (
+              <Link href={`/ot-equipos/${ot.id}/editar`} className={primaryButtonClass}>
+                Editar
+              </Link>
+            )}
+          </div>
         </div>
 
         <dl className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">

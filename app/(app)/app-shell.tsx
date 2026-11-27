@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Icon from "@/app/components/icon";
+import Icon from "@/app/components/svg-icon";
 
 /**
  * Estructura de la app: sidebar fijo en escritorio y desplegable en móvil.

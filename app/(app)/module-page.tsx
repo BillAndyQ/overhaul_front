@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import Icon from "@/app/components/icon";
+import Icon from "@/app/components/svg-icon";
 import { getPermissions } from "@/app/lib/dal";
 import { type Accion, can, type Modulo } from "@/app/lib/definitions";
 import { findNavItem } from "@/app/lib/navigation";

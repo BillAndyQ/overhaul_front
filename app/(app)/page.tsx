@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import Icon from "@/app/components/icon";
+import Icon from "@/app/components/svg-icon";
 import { getCurrentUser, getPermissions } from "@/app/lib/dal";
 import { can, ROLE_LABELS } from "@/app/lib/definitions";
 import { NAV_ITEMS } from "@/app/lib/navigation";

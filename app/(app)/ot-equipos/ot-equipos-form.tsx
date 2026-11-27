@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { crearEmpresa, crearOtEquipos } from "@/app/actions/ot-equipos";
+import { actualizarOtEquipos, crearEmpresa, crearOtEquipos } from "@/app/actions/ot-equipos";
 import {
   cardClass,
   inputClass,
@@ -18,12 +18,14 @@ import {
   type EquipoInput,
   formatFecha,
   type OpcionesOtEquipos,
+  type OtEquiposDetalle,
   TIPO_SERVICIO_LABELS,
   type TipoServicio,
 } from "@/app/lib/ot";
 import EquipoModal from "./equipo-modal";
 
-type EquipoRow = EquipoInput & { key: number };
+/** Fila de la tabla. Los equipos ya guardados (edición) traen su `id` y su código. */
+type EquipoRow = EquipoInput & { key: number; id?: string; codigo?: string };
 
 /** Qué muestra el modal: agregar uno nuevo (con datos iniciales) o editar una fila. */
 type ModalState = { modo: "agregar"; inicial: EquipoInput; id: number } | { modo: "editar"; key: number } | null;
@@ -47,18 +49,39 @@ let nextKey = 1;
 let nextModalId = 1;
 const abrirAgregar = (inicial: EquipoInput): ModalState => ({ modo: "agregar", inicial, id: nextModalId++ });
 
+/**
+ * Formulario de OT de Equipos.
+ * Sin `ot`: registra una OT nueva (RF-07). Con `ot`: edita esa OT (RF-10).
+ */
 export default function OtEquiposForm({
   empresas: empresasIniciales,
   opciones,
+  ot,
 }: {
   empresas: Empresa[];
   opciones: OpcionesOtEquipos;
+  ot?: OtEquiposDetalle;
 }) {
   const [empresas, setEmpresas] = useState(empresasIniciales);
-  const [empresaId, setEmpresaId] = useState<number | null>(null);
-  const [lugar, setLugar] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [equipos, setEquipos] = useState<EquipoRow[]>([]);
+  const [empresaId, setEmpresaId] = useState<number | null>(ot?.empresa.id ?? null);
+  const [lugar, setLugar] = useState(ot?.lugar ?? "");
+  const [descripcion, setDescripcion] = useState(ot?.descripcionServicio ?? "");
+  const [equipos, setEquipos] = useState<EquipoRow[]>(
+    () =>
+      ot?.equipos.map((e) => ({
+        key: nextKey++,
+        id: e.id,
+        codigo: e.codigo,
+        fechaServicio: e.fechaServicio,
+        inspectorId: e.inspector.id,
+        certificadora: e.certificadora,
+        tipoUnidad: e.tipoUnidad,
+        tipoServicio: e.tipoServicio,
+        placa: e.placa,
+        observacion: e.observacion ?? "",
+        comentarios: e.comentarios ?? "",
+      })) ?? [],
+  );
   const [modal, setModal] = useState<ModalState>(null);
   const [errors, setErrors] = useState<string[]>([]);
   const [pending, startTransition] = useTransition();
@@ -68,7 +91,10 @@ export default function OtEquiposForm({
 
   function guardarEquipo(equipo: EquipoInput, agregarOtro: boolean) {
     if (modal?.modo === "editar") {
-      setEquipos((prev) => prev.map((e) => (e.key === modal.key ? { ...equipo, key: e.key } : e)));
+      // Conserva id y código: el equipo sigue siendo el mismo
+      setEquipos((prev) =>
+        prev.map((e) => (e.key === modal.key ? { ...equipo, key: e.key, id: e.id, codigo: e.codigo } : e)),
+      );
       setModal(null);
       return;
     }
@@ -92,25 +118,37 @@ export default function OtEquiposForm({
     );
   }
 
+  function quitar(row: EquipoRow) {
+    // Un equipo ya guardado tiene código asignado: se pide confirmación
+    if (row.codigo && !window.confirm(`El equipo ${row.codigo} se eliminará al guardar los cambios. ¿Continuar?`)) {
+      return;
+    }
+    setEquipos((prev) => prev.filter((e) => e.key !== row.key));
+  }
+
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrors([]);
+    const datos = {
+      empresaId,
+      lugar,
+      descripcionServicio: descripcion,
+      equipos: equipos.map((e) => ({
+        ...(e.id ? { id: e.id } : {}),
+        fechaServicio: e.fechaServicio,
+        inspectorId: e.inspectorId,
+        certificadora: e.certificadora,
+        tipoUnidad: e.tipoUnidad,
+        tipoServicio: e.tipoServicio,
+        placa: e.placa,
+        observacion: e.observacion,
+        comentarios: e.comentarios,
+      })),
+    };
     startTransition(async () => {
-      const result = await crearOtEquipos({
-        empresaId,
-        lugar,
-        descripcionServicio: descripcion,
-        equipos: equipos.map((e) => ({
-          fechaServicio: e.fechaServicio,
-          inspectorId: e.inspectorId,
-          certificadora: e.certificadora,
-          tipoUnidad: e.tipoUnidad,
-          tipoServicio: e.tipoServicio,
-          placa: e.placa,
-          observacion: e.observacion,
-          comentarios: e.comentarios,
-        })),
-      });
+      const result = ot
+        ? await actualizarOtEquipos(ot.id, { ...datos, version: ot.version })
+        : await crearOtEquipos(datos);
       // Si salió bien, la acción redirige al detalle de la OT
       if (result && !result.ok) setErrors(result.errors);
     });
@@ -126,7 +164,7 @@ export default function OtEquiposForm({
             ref={(el) => el?.scrollIntoView({ behavior: "smooth", block: "center" })}
             className="scroll-mt-24 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-200"
           >
-            <p className="font-medium">No se pudo registrar la OT:</p>
+            <p className="font-medium">{ot ? "No se pudieron guardar los cambios:" : "No se pudo registrar la OT:"}</p>
             <ul className="mt-1 list-disc pl-5">
               {errors.map((error) => (
                 <li key={error}>{error}</li>
@@ -138,7 +176,13 @@ export default function OtEquiposForm({
         <section className={`${cardClass} p-5`}>
           <h2 className="text-base font-semibold text-black dark:text-zinc-50">Datos de la orden</h2>
           <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-            El N° OT se genera automáticamente al registrar.
+            {ot ? (
+              <>
+                N° OT <span className="font-mono font-medium">{ot.codigo}</span> (no se modifica).
+              </>
+            ) : (
+              "El N° OT se genera automáticamente al registrar."
+            )}
           </p>
 
           <div className="mt-4 grid gap-4 md:grid-cols-2">
@@ -184,7 +228,9 @@ export default function OtEquiposForm({
                 Equipos <span className="text-sm font-normal text-zinc-500">({equipos.length})</span>
               </h2>
               <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                Cada equipo recibirá su código al registrar la OT.
+                {ot
+                  ? "Los equipos nuevos recibirán su código al guardar."
+                  : "Cada equipo recibirá su código al registrar la OT."}
               </p>
             </div>
             <button
@@ -211,6 +257,7 @@ export default function OtEquiposForm({
                 <thead className="bg-zinc-50/80 dark:bg-white/[.03]">
                   <tr>
                     <th className={`${thClass} w-10`}>#</th>
+                    {ot && <th className={thClass}>Código</th>}
                     <th className={thClass}>Placa</th>
                     <th className={thClass}>Tipo de servicio</th>
                     <th className={thClass}>Tipo de unidad</th>
@@ -227,6 +274,15 @@ export default function OtEquiposForm({
                   {equipos.map((equipo, index) => (
                     <tr key={equipo.key} className="hover:bg-zinc-50 dark:hover:bg-white/[.03]">
                       <td className={`${tdClass} tabular-nums text-zinc-500`}>{index + 1}</td>
+                      {ot && (
+                        <td className={`${tdClass} font-mono text-xs`}>
+                          {equipo.codigo ?? (
+                            <span className="rounded-full bg-blue-50 px-2 py-0.5 font-sans font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20 dark:bg-blue-950/50 dark:text-blue-300">
+                              Nuevo
+                            </span>
+                          )}
+                        </td>
+                      )}
                       <td className={`${tdClass} font-mono font-medium uppercase`}>{equipo.placa}</td>
                       <td className={tdClass}>{TIPO_SERVICIO_LABELS[equipo.tipoServicio as TipoServicio]}</td>
                       <td className={tdClass}>{equipo.tipoUnidad}</td>
@@ -244,10 +300,7 @@ export default function OtEquiposForm({
                           <RowButton onClick={() => duplicar(equipo)}>
                             Duplicar<span className="sr-only"> equipo {index + 1}</span>
                           </RowButton>
-                          <RowButton
-                            danger
-                            onClick={() => setEquipos((prev) => prev.filter((e) => e.key !== equipo.key))}
-                          >
+                          <RowButton danger onClick={() => quitar(equipo)}>
                             Quitar<span className="sr-only"> equipo {index + 1}</span>
                           </RowButton>
                         </div>
@@ -261,11 +314,11 @@ export default function OtEquiposForm({
         </section>
 
         <div className="sticky bottom-0 -mx-4 flex justify-end gap-3 border-t border-black/[.08] bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-white/[.145] dark:bg-black/90 sm:-mx-6 sm:px-6">
-          <Link href="/ot-equipos" className={secondaryButtonClass}>
+          <Link href={ot ? `/ot-equipos/${ot.id}` : "/ot-equipos"} className={secondaryButtonClass}>
             Cancelar
           </Link>
           <button type="submit" disabled={pending} className={primaryButtonClass}>
-            {pending ? "Registrando…" : "Registrar OT"}
+            {ot ? (pending ? "Guardando…" : "Guardar cambios") : pending ? "Registrando…" : "Registrar OT"}
           </button>
         </div>
       </form>
