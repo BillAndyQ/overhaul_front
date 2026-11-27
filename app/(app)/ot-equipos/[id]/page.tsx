@@ -4,10 +4,18 @@ import { notFound } from "next/navigation";
 import { cardClass, primaryButtonClass, tdClass, thClass } from "@/app/components/ui";
 import { api, ApiError } from "@/app/lib/api";
 import { getPermissions } from "@/app/lib/dal";
-import { can } from "@/app/lib/definitions";
-import { formatFecha, formatFechaHora, type OtEquiposDetalle, TIPO_SERVICIO_LABELS } from "@/app/lib/ot";
+import { can, canField } from "@/app/lib/definitions";
+import {
+  CAMPO_POR_TIPO_ARCHIVO,
+  formatFecha,
+  formatFechaHora,
+  type OtEquiposDetalle,
+  TIPO_SERVICIO_LABELS,
+  type TipoArchivo,
+} from "@/app/lib/ot";
 import ModulePage from "../../module-page";
 import EstadoBadge from "../estado-badge";
+import ArchivosEquipo from "./archivos-equipo";
 
 export const metadata: Metadata = {
   title: "Detalle de OT",
@@ -38,7 +46,16 @@ async function Detalle({ params, searchParams }: Props) {
   }
 
   // RF-10: solo se edita con permiso y mientras la OT esté abierta
-  const puedeEditar = can(permisos, "ot_equipo", "editar") && ot.estado === "abierta";
+  const abierta = ot.estado === "abierta";
+  const puedeEditar = can(permisos, "ot_equipo", "editar") && abierta;
+
+  // RF-11: qué tipos de archivo puede subir/eliminar el rol (permiso por campo + OT abierta)
+  const puedeArchivos = Object.fromEntries(
+    (Object.keys(CAMPO_POR_TIPO_ARCHIVO) as TipoArchivo[]).map((tipo) => [
+      tipo,
+      abierta && canField(permisos, "ot_equipo", CAMPO_POR_TIPO_ARCHIVO[tipo], "editar"),
+    ]),
+  ) as Record<TipoArchivo, boolean>;
 
   return (
     <div className="flex flex-col gap-6">
@@ -99,12 +116,14 @@ async function Detalle({ params, searchParams }: Props) {
         <h2 className="mb-3 text-base font-semibold text-black dark:text-zinc-50">
           Equipos <span className="text-sm font-normal text-zinc-500">({ot.equipos.length})</span>
         </h2>
-        <div className={`${cardClass} overflow-x-auto`}>
+        {/* relative: contiene los textos sr-only de la tabla */}
+        <div className={`${cardClass} relative overflow-x-auto`}>
           <table className="min-w-full divide-y divide-black/[.06] dark:divide-white/[.08]">
             <thead className="bg-zinc-50/80 dark:bg-white/[.03]">
               <tr>
                 <th className={thClass}>Código</th>
                 <th className={thClass}>Placa</th>
+                <th className={thClass}>Archivos</th>
                 <th className={thClass}>Tipo de servicio</th>
                 <th className={thClass}>Tipo de unidad</th>
                 <th className={thClass}>Certificadora</th>
@@ -118,6 +137,9 @@ async function Detalle({ params, searchParams }: Props) {
                 <tr key={equipo.id}>
                   <td className={`${tdClass} font-mono`}>{equipo.codigo}</td>
                   <td className={`${tdClass} font-mono font-medium`}>{equipo.placa}</td>
+                  <td className={tdClass}>
+                    <ArchivosEquipo otId={ot.id} equipo={equipo} puede={puedeArchivos} />
+                  </td>
                   <td className={tdClass}>{TIPO_SERVICIO_LABELS[equipo.tipoServicio]}</td>
                   <td className={tdClass}>{equipo.tipoUnidad}</td>
                   <td className={tdClass}>{equipo.certificadora}</td>

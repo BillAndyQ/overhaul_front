@@ -72,6 +72,45 @@ export type OtResumen = {
 
 export type Paginado<T> = { data: T[]; total: number; page: number; limit: number };
 
+/** RF-11: archivos de cada equipo. */
+export type TipoArchivo = "certificado" | "informe_final" | "informe_campo" | "foto";
+
+export const TIPO_ARCHIVO_LABELS: Record<TipoArchivo, string> = {
+  certificado: "Certificado",
+  informe_final: "Informe final",
+  informe_campo: "Informe de campo",
+  foto: "Fotos",
+};
+
+/** Campo de permisos (permisos.config.ts) que controla quién sube cada tipo. */
+export const CAMPO_POR_TIPO_ARCHIVO: Record<TipoArchivo, string> = {
+  certificado: "certificadoPdf",
+  informe_final: "informeFinalPdf",
+  informe_campo: "informeCampoPdf",
+  foto: "fotos",
+};
+
+export const LIMITES_ARCHIVOS = {
+  pdfMB: 20,
+  imagenMB: 10,
+  maxFotos: 30,
+};
+
+export type ArchivoResumen = {
+  id: string;
+  tipo: TipoArchivo;
+  nombreOriginal: string;
+  mimeType: string;
+  tamano: number;
+  createdAt: string;
+};
+
+/** 1536000 -> "1,5 MB" */
+export function formatTamano(bytes: number) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toLocaleString("es-PE", { maximumFractionDigits: 1 })} MB`;
+}
+
 export type EquipoDetalle = {
   id: string;
   item: number;
@@ -84,6 +123,7 @@ export type EquipoDetalle = {
   placa: string;
   observacion: string | null;
   comentarios: string | null;
+  archivos: ArchivoResumen[];
 };
 
 export type OtEquiposDetalle = {
