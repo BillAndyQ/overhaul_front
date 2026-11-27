@@ -15,6 +15,7 @@ export default function FiltroPeriodo({
   periodo,
   hoy,
   permitirFuturo = false,
+  conservar = {},
 }: {
   /** Página del dashboard, p. ej. "/dashboard-equipos". */
   ruta: string;
@@ -22,7 +23,11 @@ export default function FiltroPeriodo({
   hoy: string;
   /** Si "desde" puede ser posterior a hoy (p. ej. cursos programados en OT Personas). */
   permitirFuturo?: boolean;
+  /** Otros filtros de la página que se conservan al cambiar el periodo (p. ej. `tipo`). */
+  conservar?: Record<string, string | undefined>;
 }) {
+  const extra = Object.entries(conservar).filter((par): par is [string, string] => Boolean(par[1]));
+  const sufijo = extra.length ? `&${new URLSearchParams(extra)}` : "";
   return (
     <div className="flex flex-wrap items-end gap-x-4 gap-y-3">
       <nav aria-label="Periodo" className="flex flex-wrap gap-1 rounded-xl bg-black/[.04] p-1 dark:bg-white/[.06]">
@@ -32,7 +37,7 @@ export default function FiltroPeriodo({
           return (
             <Link
               key={p.id}
-              href={`${ruta}?${queryDeRango(r.desde, r.hasta)}`}
+              href={`${ruta}?${queryDeRango(r.desde, r.hasta)}${sufijo}`}
               aria-current={activo ? "true" : undefined}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
                 activo
@@ -48,6 +53,9 @@ export default function FiltroPeriodo({
 
       {/* Rango personalizado: formulario GET */}
       <form action={ruta} className="flex flex-wrap items-end gap-2">
+        {extra.map(([nombre, valor]) => (
+          <input key={nombre} type="hidden" name={nombre} value={valor} />
+        ))}
         <div className="flex flex-col gap-1">
           <label htmlFor="desde" className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
             Desde

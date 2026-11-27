@@ -14,7 +14,8 @@ export default function StatTile({
   enlace,
 }: {
   label: string;
-  value: number;
+  /** Un número se formatea (es-PE); un texto (p. ej. un monto ya formateado) se muestra tal cual. */
+  value: number | string;
   /** Aclaración breve debajo del valor (p. ej. el periodo). */
   nota?: string;
   enlace?: { href: string; texto: string };
@@ -24,7 +25,7 @@ export default function StatTile({
       <h2 className="text-sm font-medium text-zinc-600 dark:text-zinc-400">{label}</h2>
       {/* Cifras proporcionales: en un número grande suelto, tabular-nums lo hace ver desparejo */}
       <p className="text-3xl font-semibold tracking-tight text-black dark:text-zinc-50">
-        {numero.format(value)}
+        {typeof value === "number" ? numero.format(value) : value}
       </p>
       {nota && <p className="text-xs text-zinc-500 dark:text-zinc-400">{nota}</p>}
       {enlace && (

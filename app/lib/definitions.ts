@@ -38,6 +38,7 @@ export type Modulo =
   | "dashboard_persona"
   | "inscripcion"
   | "factura"
+  | "dashboard_factura"
   | "compra"
   | "empresa"
   | "curso"
