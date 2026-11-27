@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Docker: genera .next/standalone con un server.js mínimo y solo las dependencias usadas
+  output: "standalone",
   experimental: {
     agentFeedback: true,
     // RF-11: proxy.ts guarda en memoria el cuerpo de cada petición y, por defecto, corta
