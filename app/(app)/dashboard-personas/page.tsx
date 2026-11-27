@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import FiltroPeriodo from "@/app/components/filtro-periodo";
 import GraficoLineas from "@/app/components/grafico-lineas";
 import PartesTile from "@/app/components/partes-tile";
+import { ResumenOtPersonas } from "@/app/components/resumen-ot";
 import StatTile from "@/app/components/stat-tile";
 import { cardClass } from "@/app/components/ui";
 import { api } from "@/app/lib/api";
+import { getPermissions } from "@/app/lib/dal";
+import { can } from "@/app/lib/definitions";
 import { formatFechaHora } from "@/app/lib/ot";
 import { fechaLima, leerPeriodo, textoPeriodo } from "@/app/lib/periodo";
 import ModulePage from "../module-page";
@@ -49,7 +53,10 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
   const query = new URLSearchParams();
   if (periodo.desde) query.set("desde", periodo.desde);
   if (periodo.hasta) query.set("hasta", periodo.hasta);
-  const resumen = await api<ResumenDashboardPersonas>(`/dashboard-personas/resumen?${query}`);
+  const [resumen, permisos] = await Promise.all([
+    api<ResumenDashboardPersonas>(`/dashboard-personas/resumen?${query}`),
+    getPermissions(),
+  ]);
   const rango = textoPeriodo(periodo.desde, periodo.hasta);
   const { pendientes, enProceso, cerradas } = resumen.porEstado;
   // El gráfico completa los extremos abiertos (primer/último curso, hoy): se muestra el rango real de la serie
@@ -124,6 +131,12 @@ async function Indicadores({ searchParams }: { searchParams: SearchParams }) {
           />
         </section>
       </div>
+      {/* RF-06: la tabla resumen de este tipo de OT, con el periodo elegido (solo si el rol ve el listado) */}
+      {can(permisos, "ot_persona", "ver") && (
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-black/[.04] dark:bg-white/[.06]" />}>
+          <ResumenOtPersonas periodo={periodo} subtitulo={`Por fecha del curso · ${rango}`} />
+        </Suspense>
+      )}
       <p className="text-xs text-zinc-500 dark:text-zinc-400">Actualizado: {formatFechaHora(resumen.generadoEn)}</p>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ResumenOtEquipos, ResumenOtPersonas } from "@/app/components/resumen-ot";
 import Icon from "@/app/components/svg-icon";
 import { getCurrentUser, getPermissions } from "@/app/lib/dal";
 import { can, ROLE_LABELS } from "@/app/lib/definitions";
@@ -21,6 +22,8 @@ export default function PanelPage() {
 async function Panel() {
   const [user, permisos] = await Promise.all([getCurrentUser(), getPermissions()]);
   const modules = NAV_ITEMS.filter((item) => item.modulo !== "panel" && can(permisos, item.modulo, "ver"));
+  const verEquipos = can(permisos, "ot_equipo", "ver");
+  const verPersonas = can(permisos, "ot_persona", "ver");
 
   return (
     <div className="flex flex-col gap-6">
@@ -29,10 +32,25 @@ async function Panel() {
           Bienvenido, {user.username}
         </h1>
         <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          Ingresó como <span className="font-medium">{ROLE_LABELS[user.role]}</span>. Las tablas de OT se
-          agregarán aquí en RF-06.
+          Ingresó como <span className="font-medium">{ROLE_LABELS[user.role]}</span>.
         </p>
       </section>
+
+      {/* RF-06: tablas resumen de las OT, solo de los tipos que el rol puede ver */}
+      {(verEquipos || verPersonas) && (
+        <div className="grid gap-4 2xl:grid-cols-2">
+          {verEquipos && (
+            <Suspense fallback={<CargandoTabla />}>
+              <ResumenOtEquipos subtitulo="Las más recientes" />
+            </Suspense>
+          )}
+          {verPersonas && (
+            <Suspense fallback={<CargandoTabla />}>
+              <ResumenOtPersonas subtitulo="Las más recientes" />
+            </Suspense>
+          )}
+        </div>
+      )}
 
       <section aria-labelledby="modulos">
         <h2 id="modulos" className="mb-3 text-sm font-semibold text-zinc-800 dark:text-zinc-200">
@@ -59,4 +77,8 @@ async function Panel() {
       </section>
     </div>
   );
+}
+
+function CargandoTabla() {
+  return <div className="h-64 animate-pulse rounded-2xl bg-black/[.04] dark:bg-white/[.06]" />;
 }
