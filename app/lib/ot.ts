@@ -276,3 +276,17 @@ export type OtPersonasDetalle = {
   createdAt: string;
   personas: PersonaDetalle[];
 };
+
+/** RF-21: resultado de la búsqueda de certificados (GET /ot-personas/certificados). */
+export type CertificadoBusqueda = {
+  id: string;
+  codigo: string;
+  dni: string;
+  nombres: string;
+  apellidos: string;
+  numeroVeces: number;
+  aprobo: boolean;
+  certificado: ArchivoPersona | null;
+  ot: { id: string; codigo: string; estado: EstadoOt; fechaCurso: string; curso: ItemCatalogo };
+  empresa: Empresa;
+};

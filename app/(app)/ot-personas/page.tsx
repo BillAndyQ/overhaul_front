@@ -5,6 +5,7 @@ import { api } from "@/app/lib/api";
 import { formatFecha, formatFechaHora, MODALIDAD_LABELS, type OtPersonasResumen, type Paginado } from "@/app/lib/ot";
 import EstadoBadge from "../ot-equipos/estado-badge";
 import ModulePage from "../module-page";
+import OtPersonasTabs from "./ot-personas-tabs";
 
 export const metadata: Metadata = {
   title: "OT Personas",
@@ -15,7 +16,10 @@ const POR_PAGINA = 20;
 export default function OtPersonasPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
   return (
     <ModulePage modulo="ot_persona" nuevo={{ href: "/ot-personas/nueva", label: "Nueva OT" }}>
-      <OtPersonasTable searchParams={searchParams} />
+      <div className="flex flex-col gap-4">
+        <OtPersonasTabs activo="ordenes" />
+        <OtPersonasTable searchParams={searchParams} />
+      </div>
     </ModulePage>
   );
 }
