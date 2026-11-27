@@ -8,8 +8,11 @@ import { API_URL, getSessionToken } from "./session";
 
 const sesionExpirada = () => NextResponse.json({ message: "Sesión expirada" }, { status: 401 });
 
-/** Ver o descargar un archivo: el contenido pasa en streaming; sirve también como src de <img>. */
-export async function reenviarDescarga(path: string) {
+/**
+ * Ver o descargar un archivo: el contenido pasa en streaming; sirve también como src de <img>.
+ * `sinCache`: para archivos que se generan en el momento (reportes), que nunca se reutilizan.
+ */
+export async function reenviarDescarga(path: string, { sinCache = false }: { sinCache?: boolean } = {}) {
   const token = await getSessionToken();
   if (!token) return sesionExpirada();
   const res = await fetch(`${API_URL}${path}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
@@ -20,7 +23,7 @@ export async function reenviarDescarga(path: string) {
   const headers = new Headers({
     "Content-Type": res.headers.get("content-type") ?? "application/octet-stream",
     // Solo el navegador del usuario puede guardarlo en caché, nunca un proxy intermedio
-    "Cache-Control": "private, max-age=300",
+    "Cache-Control": sinCache ? "no-store" : "private, max-age=300",
     "X-Content-Type-Options": "nosniff",
   });
   for (const h of ["content-length", "content-disposition"]) {
