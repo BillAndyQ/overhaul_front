@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { API_URL, getSessionToken } from "./session";
 
 /** Error devuelto por el backend, con sus mensajes listos para mostrar. */
@@ -24,6 +25,10 @@ function formatearMensaje(mensaje: string) {
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = await getSessionToken();
   if (!token) redirect("/login");
+  // Los datos del backend son siempre de la petición: sin esto, el prefetch parcial de Next
+  // prerenderiza lo que depende de la cookie y el fetch de Node (que lee el reloj al terminar
+  // la respuesta) dispara "unstable value `Date.now()` while prerendering".
+  await connection();
 
   const res = await fetch(`${API_URL}${path}`, {
     method: init.method ?? "GET",
