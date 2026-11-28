@@ -73,6 +73,8 @@ export function reenviarExcelReporte(
   ruta: string,
   /** Otros parámetros permitidos y sus valores válidos (p. ej. `{ corte: ["mes", "anio"] }`). */
   permitidos: Record<string, readonly string[]> = {},
+  /** Parámetros de texto libre (p. ej. la búsqueda `q`), hasta 50 caracteres. */
+  textos: readonly string[] = [],
 ) {
   const entrada = request.nextUrl.searchParams;
   const query = new URLSearchParams();
@@ -83,6 +85,10 @@ export function reenviarExcelReporte(
   for (const [clave, valores] of Object.entries(permitidos)) {
     const valor = entrada.get(clave);
     if (valor && valores.includes(valor)) query.set(clave, valor);
+  }
+  for (const clave of textos) {
+    const valor = entrada.get(clave)?.trim().slice(0, 50);
+    if (valor) query.set(clave, valor);
   }
   return reenviarDescarga(`${ruta}/excel?${query}`, { sinCache: true });
 }

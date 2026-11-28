@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import AccesoSeguimiento from "@/app/components/acceso-seguimiento";
 import { ResumenOtEquipos, ResumenOtPersonas } from "@/app/components/resumen-ot";
 import Icon from "@/app/components/svg-icon";
 import { getCurrentUser, getPermissions } from "@/app/lib/dal";
@@ -24,6 +25,7 @@ async function Panel() {
   const modules = NAV_ITEMS.filter((item) => item.modulo !== "panel" && can(permisos, item.modulo, "ver"));
   const verEquipos = can(permisos, "ot_equipo", "ver");
   const verPersonas = can(permisos, "ot_persona", "ver");
+  const verSeguimiento = can(permisos, "seguimiento_factura", "ver");
 
   return (
     <div className="flex flex-col gap-6">
@@ -35,6 +37,13 @@ async function Panel() {
           Ingresó como <span className="font-medium">{ROLE_LABELS[user.role]}</span>.
         </p>
       </section>
+
+      {/* Acceso directo a la vista que más usa el dueño (solo con permiso) */}
+      {verSeguimiento && (
+        <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-black/[.04] dark:bg-white/[.06]" />}>
+          <AccesoSeguimiento />
+        </Suspense>
+      )}
 
       {/* RF-06: tablas resumen de las OT, solo de los tipos que el rol puede ver */}
       {(verEquipos || verPersonas) && (

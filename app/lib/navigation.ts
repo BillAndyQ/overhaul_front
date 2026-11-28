@@ -10,7 +10,8 @@ export type IconName =
   | "building"
   | "book"
   | "chart"
-  | "shield";
+  | "shield"
+  | "seguimiento";
 
 export type NavItem = {
   href: string;
@@ -48,6 +49,7 @@ export const NAV_SECTIONS: NavSection[] = [
     title: "Finanzas",
     items: [
       { href: "/facturas", label: "Facturas", modulo: "factura", icon: "receipt", rf: "RF-24", description: "Facturas de las órdenes de trabajo" },
+      { href: "/seguimiento-facturacion", label: "Seguimiento facturación", modulo: "seguimiento_factura", icon: "seguimiento", rf: "Hoja del Gerente", description: "Cada equipo facturado con su pago, su detracción y los días transcurridos" },
       { href: "/dashboard-facturas", label: "Dashboard Facturación", modulo: "dashboard_factura", icon: "chart", rf: "RF-DF-01", description: "Indicadores de la facturación" },
       { href: "/compras", label: "Compras", modulo: "compra", icon: "cart", rf: "RF-30", description: "Registro de compras" },
       { href: "/reportes", label: "Reportes", modulo: "reporte", icon: "chart", rf: "RF-37", description: "Ingresos y facturación, exportables a Excel" },

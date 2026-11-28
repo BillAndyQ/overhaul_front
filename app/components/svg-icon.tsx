@@ -12,6 +12,9 @@ const PATHS: Record<IconName | "menu" | "close" | "lock", string> = {
   book: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2H6",
   chart: "M4 20V4M4 20h16M8 16v-4M12 16V8M16 16v-6",
   shield: "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6zM9 12l2 2 4-4",
+  // Factura con un reloj: seguimiento de cada factura en el tiempo (pago, detracción, días transcurridos)
+  seguimiento:
+    "M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M13 3l5 5v2M13 3v5h5M8 9h3M8 13h3M17 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 15v2l1.25 1.25",
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "M6 6l12 12M18 6 6 18",
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 1 1 8 0v4",
