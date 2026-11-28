@@ -39,7 +39,12 @@ const REPORTES: Array<{ rf: string; titulo: string; descripcion: string; href?: 
     descripcion: "Ingreso sin IGV de NDT, Izaje, Mantenimiento industrial y demás, más Capacitación (OT Personas).",
     href: "/reportes/ingresos-por-servicio",
   },
-  { rf: "RF-42", titulo: "Ingresos por certificadora", descripcion: "OVERHAUL frente a PREXA." },
+  {
+    rf: "RF-42",
+    titulo: "Ingresos por certificadora",
+    descripcion: "Ingreso sin IGV de OVERHAUL y PREXA, por mes o por año, con lo cobrado.",
+    href: "/reportes/ingresos-por-certificadora",
+  },
   { rf: "RF-43", titulo: "Reporte por factura", descripcion: "Detalle de cada factura del periodo." },
   { rf: "RF-44", titulo: "Reporte por área", descripcion: "Por definir con el cliente." },
 ];

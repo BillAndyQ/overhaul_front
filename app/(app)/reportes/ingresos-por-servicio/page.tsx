@@ -18,7 +18,7 @@ type Montos = MontosIngreso & { facturas: number; items: number };
 type Reporte = {
   corte: Corte;
   columnas: string[];
-  filas: Array<Montos & { servicio: string; nombre: string; porPeriodo: Record<string, number> }>;
+  filas: Array<Montos & { clave: string; nombre: string; porPeriodo: Record<string, number> }>;
   totales: Montos & { porPeriodo: Record<string, number> };
 };
 
@@ -87,7 +87,7 @@ async function Reporte({ searchParams }: { searchParams: SearchParams }) {
           encabezado="Tipo de servicio"
           etiquetaCuenta="Ítems"
           columnas={r.columnas}
-          filas={r.filas.map((f) => ({ ...f, clave: f.servicio, cuenta: f.items }))}
+          filas={r.filas.map((f) => ({ ...f, cuenta: f.items }))}
           totales={{ ...r.totales, cuenta: r.totales.items }}
         />
       )}
