@@ -33,7 +33,12 @@ const REPORTES: Array<{ rf: string; titulo: string; descripcion: string; href?: 
     descripcion: "Ingreso sin IGV de cada mes, separado en OT de Equipos y de Personas, con lo cobrado.",
     href: "/reportes/ingresos-por-mes",
   },
-  { rf: "RF-41", titulo: "Ingresos por tipo de servicio", descripcion: "NDT, Izaje, Mantenimiento industrial y demás." },
+  {
+    rf: "RF-41",
+    titulo: "Ingresos por tipo de servicio",
+    descripcion: "Ingreso sin IGV de NDT, Izaje, Mantenimiento industrial y demás, más Capacitación (OT Personas).",
+    href: "/reportes/ingresos-por-servicio",
+  },
   { rf: "RF-42", titulo: "Ingresos por certificadora", descripcion: "OVERHAUL frente a PREXA." },
   { rf: "RF-43", titulo: "Reporte por factura", descripcion: "Detalle de cada factura del periodo." },
   { rf: "RF-44", titulo: "Reporte por área", descripcion: "Por definir con el cliente." },
