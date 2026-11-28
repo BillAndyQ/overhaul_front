@@ -44,6 +44,7 @@ export type Modulo =
   | "empresa"
   | "curso"
   | "reporte"
+  | "reclamacion"
   | "usuario";
 
 export type Accion = "ver" | "crear" | "editar" | "eliminar" | "cerrar";

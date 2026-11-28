@@ -11,7 +11,8 @@ export type IconName =
   | "book"
   | "chart"
   | "shield"
-  | "seguimiento";
+  | "seguimiento"
+  | "reclamo";
 
 export type NavItem = {
   href: string;
@@ -53,6 +54,12 @@ export const NAV_SECTIONS: NavSection[] = [
       { href: "/dashboard-facturas", label: "Dashboard Facturación", modulo: "dashboard_factura", icon: "chart", rf: "RF-DF-01", description: "Indicadores de la facturación" },
       { href: "/compras", label: "Compras", modulo: "compra", icon: "cart", rf: "RF-30", description: "Registro de compras" },
       { href: "/reportes", label: "Reportes", modulo: "reporte", icon: "chart", rf: "RF-37", description: "Ingresos y facturación, exportables a Excel" },
+    ],
+  },
+  {
+    title: "Atención al cliente",
+    items: [
+      { href: "/reclamaciones", label: "Libro de Reclamaciones", modulo: "reclamacion", icon: "reclamo", rf: "RF-REC-021", description: "Reclamos y quejas registrados desde la web, con su plazo y la respuesta del proveedor" },
     ],
   },
   {

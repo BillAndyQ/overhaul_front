@@ -15,6 +15,8 @@ const PATHS: Record<IconName | "menu" | "close" | "lock", string> = {
   // Factura con un reloj: seguimiento de cada factura en el tiempo (pago, detracción, días transcurridos)
   seguimiento:
     "M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h5M13 3l5 5v2M13 3v5h5M8 9h3M8 13h3M17 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 15v2l1.25 1.25",
+  // Libro abierto con un signo de exclamación: Libro de Reclamaciones
+  reclamo: "M12 6c-2-1.5-5-2-8-1.5V19c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V4.5C17 4 14 4.5 12 6zM12 6v14.5M16 8.5v3.5M16 14.5v.01",
   menu: "M4 6h16M4 12h16M4 18h16",
   close: "M6 6l12 12M18 6 6 18",
   lock: "M6 11h12v10H6zM8 11V7a4 4 0 1 1 8 0v4",
